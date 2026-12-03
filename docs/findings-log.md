@@ -126,3 +126,22 @@ Finding: the app hangs before it sends anything to the keyboard. Status: CONFIRM
 - The earlier `static-red` capture (22:40) is empty too. The app never got as far as the lighting page.
 
 Next (read-only): find the lighting packet layout statically in `Driver.exe`: the code that fills the 9-byte feature or 65-byte output buffer before `HidD_SetFeature` / `WriteFile`.
+
+## 2026-12-03 — Static analysis pass 2: output-report writes in `Driver.exe` (read-only, partial)
+
+Tools: MSVC `dumpbin /disasm` + `pefile` (REA Ghidra provider not installed). Same SHA-256 as above.
+
+Observed (CONFIRMED by disassembly):
+- IAT: `WriteFile` `0x4E619C`, `ReadFile` `0x4E618C`, `HidD_SetFeature` `0x4E6088`, `Sleep` `0x4E6194`, `CreateFileW` `0x4E6198`. No `GetOverlappedResult` import.
+- The app uses three handles: `0x517968` (feature), `0x51796C` (output writes), `0x517970`. The output buffer is `0x517978`, written with `WriteFile(h@0x51796C, buf@0x517978, 0x41, &n, NULL)`, that is 65 bytes with a NULL OVERLAPPED.
+- Pattern: `HidD_SetFeature` with a 9-byte header, then `Sleep(50)`, then one or more 65-byte `WriteFile` writes.
+- `0x443D10`: feature `00 0E 00 00 00 00 00 08 00`, `Sleep(50)`, output starts `00 B5 02 01 00 B5 08 08 08` (rest of buffer as left by earlier code).
+- `0x443DA0`: `Sleep(50)`, feature `00 01 00 00 00 00 2C 00 14`, then 64 payload bytes. Each byte is `wtoi()` of a string global (`0x51A878` + 16*k), so the source is a table of numeric strings.
+- App-level `WriteFile` sites: `0x443D7C`, `0x444226` (and more in `0x443DA0`), `0x445BF0`, `0x446925`, `0x45D1C3`, `0x45D505`, `0x46B708`. Sites at `0x4BBxxx` look like CRT file I/O. `ReadFile`: `0x465198` (app), the rest at `0x4BDxxx` (CRT).
+- `light.json` keys (`effect`, `RBG_R/G/B`, `brightness`, `speed`, `location`, `defcolorinde`) are parsed by four similar functions near `0x4932F0`, `0x494226`, `0x494E53`, `0x495C06`. The first stores `effect` into `0x51F650`.
+
+HYPOTHESIS (not proven):
+- `0x443DA0` uploads a lighting or keymap table (the string-number source fits `light.json`, whose colours are strings). Its link to `0x51A878` is not traced yet.
+- The NULL OVERLAPPED on a handle opened with `FILE_FLAG_OVERLAPPED` is undefined behaviour. It could be part of the launch hang.
+
+Next (read-only): find who writes `0x51A878..0x51ABB8` and `0x51F650` and what calls `0x443DA0`. Map the feature `buf[1]` opcodes (01/06/08/0E) to UI actions. No packet may be replayed until then.

@@ -101,3 +101,15 @@ Status: CONFIRMED (observed host events, repeated 2-4 times each).
 - The `Print` keycap sends Keypad /, so this key's legend does not match its default function (maybe PrtSc is on an Fn layer; untested).
 
 Next (read-only): none needed for these keys. Before any keymap write, the Key Mapping Safety Protocol still applies in full.
+
+## 2026-12-03 — HID enumeration on the device (read-only)
+
+Action: `cargo run -p noir-cli -- list --descriptors` (hidapi `windows-native`: enumerate, open, read report descriptors; no reports sent or received). Wired USB.
+
+Finding: `05AC:024F`, product string `IF98S Gaming Keyboard`, 3 USB interfaces. Status: CONFIRMED. Full table in `docs/device-notes.md`.
+- VID:PID hypothesis from `Driver.exe` is now CONFIRMED.
+- Interface 2 (`MI_02`) = vendor usage page `FF01`: 64-byte input, 64-byte output, 8-byte feature report, no report IDs. With the leading `00` report-ID byte Windows needs, that is the 9-byte feature buffer seen in `Driver.exe`. CONFIRMED.
+- Interface 0 also declares a 64-byte feature report (page `000C`) on the boot keyboard. Unknown use; not touched.
+- Interface 1 Col05 is a vendor collection (`FF00`, report ID 3, 3-byte input). Unknown use.
+
+Next (read-only): capture vendor-app traffic on `MI_02` with USBPcap to see which of feature / output reports carry lighting commands.

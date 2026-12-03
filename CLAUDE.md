@@ -17,11 +17,11 @@ Reverse engineering the vendor's PC software for my keyboard, then building a **
 ## Hardware & Environment
 
 - Keyboard: Noir x Yunzii IF98 Pro (98 keys), firmware `TODO`. Vendor app v1.0.0.2 (native Win32/MFC), see `docs/device-notes.md`
-- USB IDs: `TODO: VID:PID` (get via Device Manager → Details → Hardware Ids, or `lsusb`)
+- USB IDs: `05AC:024F` (CONFIRMED 2026-12-03); config interface = USB interface 2 (`MI_02`, usage page `FF01`), see `docs/device-notes.md`
 - Connection modes: **wired USB**, **2.4GHz dongle**, **Bluetooth**
 - **Current focus: wired USB only.** 2.4GHz and Bluetooth come later (see Roadmap).
 - Host OS: Windows 11 (laptop)
-- Language/stack for new app: `TODO: e.g. Python + hidapi for prototype, then C#/.NET or Rust/Tauri for final GUI`
+- Language/stack for new app: Rust (stable, MSVC toolchain) + egui/eframe 0.38 + hidapi (`windows-native`), see `docs/stack.md`
 
 ## Ground Rules (read first)
 
@@ -108,7 +108,7 @@ Optional (static analysis of the vendor app, only for understanding the protocol
 
 ## Roadmap
 
-1. [ ] Identify device (VID/PID, interfaces, HID descriptors) → `docs/device-notes.md`
+1. [x] Identify device (VID/PID, interfaces, HID descriptors) → `docs/device-notes.md`
 2. [ ] Capture + decode: static color / brightness
 3. [ ] Capture + decode: vendor's built-in effect modes (mode ID, speed, direction, colors)
 4. [ ] Per-key RGB addressing (if supported)
@@ -141,9 +141,11 @@ Optional (static analysis of the vendor app, only for understanding the protocol
 ## Useful Commands
 
 ```bash
-# TODO: fill in once the stack is chosen, e.g.
-# python -m venv .venv && source .venv/bin/activate
-# pip install hidapi pyusb
-# python tools/list_devices.py
-# pytest tests/
+cargo test --workspace                       # unit tests (no hardware needed)
+cargo clippy --workspace --all-targets
+cargo run -p noir-cli -- list --descriptors  # read-only: HID interfaces + report descriptors
+cargo run -p noir-app                        # GUI (read-only for now)
+cargo run -p noir-app -- --screen keymap --screenshot out.png   # render a screen to PNG and quit
+python tools/keytest.py                      # read-only: what each key press sends to the PC
+python design/gen_assets.py                  # regenerate design assets + design/assets/keys.json
 ```

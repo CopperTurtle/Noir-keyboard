@@ -1,6 +1,6 @@
 # Tech Stack (Rust)
 
-Status: proposal, 2026-12-03. UI framework choice is still open (see "Decision").
+Status: in use since 2026-12-03 (workspace: `noir-device`, `noir-cli`, `noir-app`). Crates below marked planned are not created yet.
 
 ## Workspace layout
 
@@ -33,7 +33,7 @@ Skipped: Dioxus desktop (also webview: use Tauri instead), Makepad, Freya, Xilem
 
 | Need | Crate | Note |
 |------|-------|------|
-| HID I/O | `hidapi` 2.x | Mature, feature + output reports on Windows. `async-hid` is cleaner but its feature-report API is still unfinished |
+| HID I/O | `hidapi` 2.6 with `windows-native` (pure Rust backend, no C build) | Mature, feature + output reports on Windows. `async-hid` is cleaner but its feature-report API is still unfinished |
 | Packet structs | `binrw` | Declarative read/write of report layouts; pairs with `proptest`/`insta` for tests |
 | Read captures | `pcap-file` | Parse USBPcap `.pcapng` in `tools/` for diffing |
 | Color math | `palette` | OKLCH gradients look much better than HSV rainbows |
@@ -47,13 +47,13 @@ Skipped: Dioxus desktop (also webview: use Tauri instead), Makepad, Freya, Xilem
 | Config | `serde`, `serde_json`, `toml`, `directories` | |
 | Errors | `thiserror` (libs), `anyhow` (app) | |
 | Threads | `crossbeam-channel` | UI never blocks on device I/O |
-| Font | JetBrains Mono (OFL), embedded | |
+| Font | Cascadia Mono (UI) + Segoe UI Bold (keycap legends), loaded from `C:\Windows\Fonts` for now | embed before release |
 
 ## Reverse-engineering tooling
 
 | Tool | Purpose | Installed on dev PC (2026-12-03) |
 |------|---------|----------------------------------|
-| Rust toolchain (rustup) | build | no |
+| Rust toolchain (rustup) | build | yes: rustc 1.100.1 stable-x86_64-pc-windows-msvc + VS 2022 Build Tools (C++ workload, Windows SDK) |
 | Wireshark + USBPcap | capture vendor app traffic | no |
 | Ghidra (needs JDK 21+) | static analysis of the MFC `.exe` | no (JDK 11 only) |
 | REA plugin 7.0.0 | agent-driven binary/protocol analysis | works since Node 22.23.5; no deep provider (Ghidra needs `GHIDRA_INSTALL_DIR`, Ghidra >=12.2) |
@@ -61,6 +61,6 @@ Skipped: Dioxus desktop (also webview: use Tauri instead), Makepad, Freya, Xilem
 
 ## Decision
 
-**Decided 2026-12-03: egui / eframe with `egui-wgpu`.** Reasons: the core visuals (98-key dot-matrix preview, halftone backgrounds, 60 fps LED preview) are custom-drawn, which egui paints every frame, and `egui-wgpu` paint callbacks can run shaders in the same render pass; single language (Rust); Apache-2.0/MIT. Trade-offs accepted: egui is 0.x with breaking releases (pin the version), and the design is translated by hand into `egui::Style`. Tauri 2 stays the fallback if pixel-exact design matching becomes more important than all-Rust.
+**Decided 2026-12-03: egui / eframe with `egui-wgpu`.** In use: eframe 0.38 (API: `App::ui`, `egui::Panel::top/left(..).show(ui, ..)`). Reasons: the core visuals (98-key dot-matrix preview, halftone backgrounds, 60 fps LED preview) are custom-drawn, which egui paints every frame, and `egui-wgpu` paint callbacks can run shaders in the same render pass; single language (Rust); Apache-2.0/MIT. Trade-offs accepted: egui is 0.x with breaking releases (pin the version), and the design is translated by hand into `egui::Style`. Tauri 2 stays the fallback if pixel-exact design matching becomes more important than all-Rust.
 
 Design tool: FigCraft (not Figma), see `docs/design.md`.

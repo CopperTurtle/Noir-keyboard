@@ -9,3 +9,6 @@ __pycache__/
 *.dll
 *.ico
 UI1/
+
+# Rust build output
+target/

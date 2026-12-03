@@ -3,8 +3,25 @@
 ## Identity
 
 - Product: Noir x Yunzii IF98 Pro (98-key layout, `keynumber: 98` in vendor profiles)
-- USB VID:PID: `TODO` (Device Manager → Details → Hardware Ids)
+- USB VID:PID: `05AC:024F`, product string `IF98S Gaming Keyboard` (CONFIRMED, `noir list`, wired USB, 2026-12-03)
+- Physical layout: 1800, 98 keys, white colourway (see `docs/design.md`)
 - Firmware version: `TODO`
+
+## HID interfaces (wired USB, CONFIRMED by `noir list --descriptors`)
+
+| Interface | Collection | Usage page:usage | Reports (from descriptor) | Role |
+|-----------|-----------|------------------|---------------------------|------|
+| 0 | - | 0001:0006 Keyboard | Input 8 B boot keyboard (mods + 5 keys + vendor byte FF:03); Output 1 B LEDs; **Feature 64 B** on page 000C, no report ID | Boot keyboard |
+| 1 | Col01 | 0001:0080 System Control | ID 01, input 1 B | Power/sleep |
+| 1 | Col02 | 000C:0001 Consumer | ID 02, input 16-bit usage | Media keys |
+| 1 | Col03 | 000C:0001 Consumer | ID 11, input 1 B (B8 eject + vendor FF:03 bit) | ? |
+| 1 | Col04 | 0001:0006 Keyboard | ID 08, input 13 B bitmap of usages 00-67 | NKRO keyboard |
+| 1 | Col05 | FF00:0001 Vendor | ID 03, input 3 B | Vendor events (?) |
+| 1 | Col06 | 0001:0002 Mouse | ID 07, buttons + 16-bit X/Y + wheel + AC Pan | Mouse keys |
+| **2** | - | **FF01:0001 Vendor** | Input 64 B, Output 64 B, **Feature 8 B**; no report IDs | **Config interface** (path contains `MI_02`; the vendor app opens this one) |
+
+Interface 2 descriptor: `06 01 FF 09 01 A1 01 09 20 15 00 26 FF 00 75 08 95 40 81 02 09 21 15 00 26 FF 00 75 08 95 40 91 02 09 22 15 00 26 FF 00 75 08 95 08 B1 02 C0`.
+With no report IDs, Windows buffers carry a leading `00`: feature = 9 bytes, input/output = 65 bytes. This matches the 9-byte feature buffers in `Driver.exe`.
 
 ## Vendor software
 

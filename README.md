@@ -15,6 +15,9 @@ No firmware flashing. No vendor binaries in this repo.
 
 Research phase. Wired USB only.
 
+- Device identified: `05AC:024F`, config interface `MI_02` (vendor page `FF01`, 64 B in/out, 8 B feature).
+- Rust workspace builds: `noir list` (read-only HID discovery) and the egui app shell (Lighting / Keymap / Device screens). Nothing writes to the keyboard yet.
+
 ## Docs
 
 | File | Content |
@@ -26,14 +29,16 @@ Research phase. Wired USB only.
 | `docs/design.md` | App visual design spec |
 | `docs/protocol.md` | Confirmed packet formats (not written yet) |
 
-## Planned layout
+## Layout
 
 ```
 crates/
-  noir-protocol/   # pure packet builders/parsers, unit-tested
-  noir-device/     # HID I/O, reconnect, throttling
-  noir-effects/    # RGB effect engine
-  noir-keymap/     # host-side remap, onboard keymap read/backup
-  noir-app/        # GUI
-tools/             # capture diff / pcap parsers
+  noir-device/     # read-only HID discovery (done); I/O, reconnect, throttling later
+  noir-cli/        # `noir list [--descriptors]`
+  noir-app/        # egui GUI shell
+  (planned) noir-protocol/, noir-effects/, noir-keymap/
+design/            # FigCraft design, assets generator, previews
+tools/             # keytest.py; capture diff / pcap parsers later
 ```
+
+Build: Rust stable (MSVC). See "Useful Commands" in `CLAUDE.md`.

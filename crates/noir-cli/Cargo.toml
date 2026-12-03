@@ -1,0 +1,14 @@
+[package]
+name = "noir-cli"
+description = "Command-line prototype for the Noir x Yunzii IF98 Pro (read-only for now)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "noir"
+path = "src/main.rs"
+
+[dependencies]
+hidapi.workspace = true
+noir-device.workspace = true

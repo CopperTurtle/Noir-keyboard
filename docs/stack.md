@@ -56,8 +56,11 @@ Skipped: Dioxus desktop (also webview: use Tauri instead), Makepad, Freya, Xilem
 | Rust toolchain (rustup) | build | no |
 | Wireshark + USBPcap | capture vendor app traffic | no |
 | Ghidra (needs JDK 21+) | static analysis of the MFC `.exe` | no (JDK 11 only) |
-| REA plugin 7.0.0 | agent-driven binary/protocol analysis | installed, but fails to start: needs Node >=22.23.4, PC has 22.11.0 |
+| REA plugin 7.0.0 | agent-driven binary/protocol analysis | works since Node 22.23.5; no deep provider (Ghidra needs `GHIDRA_INSTALL_DIR`, Ghidra >=12.2) |
+| FigCraft 0.18.1 | app design (MCP server `figcraft`) | yes, `E:\Workspace\figcraft\` |
 
 ## Decision
 
-Open: pure-Rust UI (recommended: egui, optionally with an embedded ratatui panel) vs Tauri 2 with a web frontend.
+**Decided 2026-12-03: egui / eframe with `egui-wgpu`.** Reasons: the core visuals (98-key dot-matrix preview, halftone backgrounds, 60 fps LED preview) are custom-drawn, which egui paints every frame, and `egui-wgpu` paint callbacks can run shaders in the same render pass; single language (Rust); Apache-2.0/MIT. Trade-offs accepted: egui is 0.x with breaking releases (pin the version), and the design is translated by hand into `egui::Style`. Tauri 2 stays the fallback if pixel-exact design matching becomes more important than all-Rust.
+
+Design tool: FigCraft (not Figma), see `docs/design.md`.

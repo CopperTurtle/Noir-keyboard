@@ -1,6 +1,19 @@
 # App Design Direction
 
-Figma file: https://www.figma.com/design/s34wAgt5v8TjAjSRtl8ef4 ("Noir Keyboard App")
+> **Update 2026-12-03:** design moves from Figma to **FigCraft** (file to live at `design/noir.figcraft`). The palette below is superseded by the halftone reference palette (cool ink + bone paper, round-dot halftone instead of ASCII glyphs). Layout and screen list below still apply.
+>
+> | Token | Value | Use |
+> |-------|-------|-----|
+> | color/ink | #080F19 | window background |
+> | color/slate | #525D5D | dark halftone tone, borders |
+> | color/sage | #8D9490 | mid tone, muted text |
+> | color/silver | #BEC1B9 | light mid tone |
+> | color/bone | #E6E7DA | secondary text, light tone |
+> | color/paper | #FBF9E9 | primary text, active fills |
+>
+> Halftone: round dots on a ~11 px grid (at 1125 px wide reference), dot radius = tone. Colour only where it means LED colour.
+
+Old Figma file (frozen, tokens/components only): https://www.figma.com/design/s34wAgt5v8TjAjSRtl8ef4 ("Noir Keyboard App")
 
 ## Concept
 

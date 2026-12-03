@@ -1,0 +1,887 @@
+{
+  "keyboard": {
+    "keynumber": 98,
+	"k1": {
+		"name":"Esc",
+		"vkCode":"1B",
+		"keycode":"00 00 00 29",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k2": {
+		"name":"F1",
+		"vkCode":"70",
+		"keycode":"00 00 00 3A",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k3": {
+		"name":"F2",
+		"vkCode":"71",
+		"keycode":"00 00 00 3B",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k4": {
+		"name":"F3",
+		"vkCode":"72",
+		"keycode":"00 00 00 3C",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k5": {
+		"name":"F4",
+		"vkCode":"73",
+		"keycode":"00 00 00 3D",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k6": {
+		"name":"F5",
+		"vkCode":"74",
+		"keycode":"00 00 00 3E",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k7": {
+		"name":"F6",
+		"vkCode":"75",
+		"keycode":"00 00 00 3F",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k8": {
+		"name":"F7",
+		"vkCode":"76",
+		"keycode":"00 00 00 40",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k9": {
+		"name":"F8",
+		"vkCode":"77",
+		"keycode":"00 00 00 41",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k10": {
+		"name":"F9",
+		"vkCode":"78",
+		"keycode":"00 00 00 42",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k11": {
+		"name":"F10",
+		"vkCode":"79",
+		"keycode":"00 00 00 43",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k12": {
+		"name":"F11",
+		"vkCode":"7A",
+		"keycode":"00 00 00 44",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k13": {
+		"name":"F12",
+		"vkCode":"7B",
+		"keycode":"00 00 00 45",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k14": {
+		"name":"Del",
+		"vkCode":"2E",
+		"keycode":"00 00 00 4C",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k15": {
+		"name":"End",
+		"vkCode":"23",
+		"keycode":"00 00 00 4D",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k16": {
+		"name":"Pg Up",
+		"vkCode":"21",
+		"keycode":"00 00 00 4B",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k17": {
+		"name":"Pg Dn",
+		"vkCode":"22",
+		"keycode":"00 00 00 4E",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k18": {
+		"name":"~",
+		"vkCode":"C0",
+		"keycode":"00 00 00 35",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k19": {
+		"name":"1",
+		"vkCode":"31",
+		"keycode":"00 00 00 1E",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k20": {
+		"name":"2",
+		"vkCode":"32",
+		"keycode":"00 00 00 1F",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k21": {
+		"name":"3",
+		"vkCode":"33",
+		"keycode":"00 00 00 20",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k22": {
+		"name":"4",
+		"vkCode":"34",
+		"keycode":"00 00 00 21",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k23": {
+		"name":"5",
+		"vkCode":"35",
+		"keycode":"00 00 00 22",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k24": {
+		"name":"6",
+		"vkCode":"36",
+		"keycode":"00 00 00 23",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k25": {
+		"name":"7",
+		"vkCode":"37",
+		"keycode":"00 00 00 24",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k26": {
+		"name":"8",
+		"vkCode":"38",
+		"keycode":"00 00 00 25",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k27": {
+		"name":"9",
+		"vkCode":"39",
+		"keycode":"00 00 00 26",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k28": {
+		"name":"0",
+		"vkCode":"30",
+		"keycode":"00 00 00 27",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k29": {
+		"name":"-",
+		"vkCode":"BD",
+		"keycode":"00 00 00 2D",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k30": {
+		"name":"=",
+		"vkCode":"BB",
+		"keycode":"00 00 00 2E",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k31": {
+		"name":"Backspace",
+		"vkCode":"08",
+		"keycode":"00 00 00 2A",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k32": {
+		"name":"Num",
+		"vkCode":"90",
+		"keycode":"00 00 00 53",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k33": {
+		"name":"/",
+		"vkCode":"6F",
+		"keycode":"00 00 00 54",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k34": {
+		"name":"*",
+		"vkCode":"6A",
+		"keycode":"00 00 00 55",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k35": {
+		"name":"-",
+		"vkCode":"6A",
+		"keycode":"00 00 00 56",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k36": {
+		"name":"Tab",
+		"vkCode":"09",
+		"keycode":"00 00 00 2B",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k37": {
+		"name":"Q",
+		"vkCode":"51",
+		"keycode":"00 00 00 14",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k38": {
+		"name":"W",
+		"vkCode":"57",
+		"keycode":"00 00 00 1A",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k39": {
+		"name":"E",
+		"vkCode":"45",
+		"keycode":"00 00 00 08",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k40": {
+		"name":"R",
+		"vkCode":"52",
+		"keycode":"00 00 00 15",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k41": {
+		"name":"T",
+		"vkCode":"54",
+		"keycode":"00 00 00 17",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k42": {
+		"name":"Y",
+		"vkCode":"59",
+		"keycode":"00 00 00 1C",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k43": {
+		"name":"U",
+		"vkCode":"55",
+		"keycode":"00 00 00 18",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k44": {
+		"name":"I",
+		"vkCode":"49",
+		"keycode":"00 00 00 0C",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k45": {
+		"name":"O",
+		"vkCode":"4F",
+		"keycode":"00 00 00 12",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k46": {
+		"name":"P",
+		"vkCode":"50",
+		"keycode":"00 00 00 13",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k47": {
+		"name":"{",
+		"vkCode":"DB",
+		"keycode":"00 00 00 2F",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k48": {
+		"name":"}",
+		"vkCode":"DD",
+		"keycode":"00 00 00 30",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k49": {
+		"name":"|",
+		"vkCode":"DC",
+		"keycode":"00 00 00 31",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k50": {
+		"name":"7",
+		"vkCode":"67",
+		"keycode":"00 00 00 5F",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k51": {
+		"name":"8",
+		"vkCode":"68",
+		"keycode":"00 00 00 60",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k52": {
+		"name":"9",
+		"vkCode":"69",
+		"keycode":"00 00 00 61",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k53": {
+		"name":"+",
+		"vkCode":"6B",
+		"keycode":"00 00 00 57",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k54": {
+		"name":"CapsLock",
+		"vkCode":"14",
+		"keycode":"00 00 00 39",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k55": {
+		"name":"A",
+		"vkCode":"41",
+		"keycode":"00 00 00 04",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k56": {
+		"name":"S",
+		"vkCode":"53",
+		"keycode":"00 00 00 16",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k57": {
+		"name":"D",
+		"vkCode":"44",
+		"keycode":"00 00 00 07",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k58": {
+		"name":"F",
+		"vkCode":"46",
+		"keycode":"00 00 00 09",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k59": {
+		"name":"G",
+		"vkCode":"47",
+		"keycode":"00 00 00 0A",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k60": {
+		"name":"H",
+		"vkCode":"48",
+		"keycode":"00 00 00 0B",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k61": {
+		"name":"J",
+		"vkCode":"4A",
+		"keycode":"00 00 00 0D",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k62": {
+		"name":"K",
+		"vkCode":"4B",
+		"keycode":"00 00 00 0E",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k63": {
+		"name":"L",
+		"vkCode":"4C",
+		"keycode":"00 00 00 0F",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k64": {
+		"name":":",
+		"vkCode":"BA",
+		"keycode":"00 00 00 33",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k65": {
+		"name":"'",
+		"vkCode":"DE",
+		"keycode":"00 00 00 34",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k66": {
+		"name":"Enter",
+		"vkCode":"0D",
+		"keycode":"00 00 00 28",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k67": {
+		"name":"4",
+		"vkCode":"64",
+		"keycode":"00 00 00 5C",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k68": {
+		"name":"5",
+		"vkCode":"65",
+		"keycode":"00 00 00 5D",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k69": {
+		"name":"6",
+		"vkCode":"66",
+		"keycode":"00 00 00 5E",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k70": {
+		"name":"Shift",
+		"vkCode":"A0",
+		"keycode":"00 00 00 E1",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k71": {
+		"name":"Z",
+		"vkCode":"5A",
+		"keycode":"00 00 00 1D",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k72": {
+		"name":"X",
+		"vkCode":"58",
+		"keycode":"00 00 00 1B",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k73": {
+		"name":"C",
+		"vkCode":"43",
+		"keycode":"00 00 00 06",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k74": {
+		"name":"V",
+		"vkCode":"56",
+		"keycode":"00 00 00 19",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k75": {
+		"name":"B",
+		"vkCode":"42",
+		"keycode":"00 00 00 05",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k76": {
+		"name":"N",
+		"vkCode":"4E",
+		"keycode":"00 00 00 11",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k77": {
+		"name":"M",
+		"vkCode":"4D",
+		"keycode":"00 00 00 10",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k78": {
+		"name":"<",
+		"vkCode":"BC",
+		"keycode":"00 00 00 36",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k79": {
+		"name":">",
+		"vkCode":"BE",
+		"keycode":"00 00 00 37",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k80": {
+		"name":"?",
+		"vkCode":"BF",
+		"keycode":"00 00 00 38",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k81": {
+		"name":"Shift",
+		"vkCode":"A1",
+		"keycode":"00 00 00 E5",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k82": {
+		"name":"Up",
+		"vkCode":"26",
+		"keycode":"00 00 00 52",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k83": {
+		"name":"1",
+		"vkCode":"61",
+		"keycode":"00 00 00 59",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k84": {
+		"name":"2",
+		"vkCode":"62",
+		"keycode":"00 00 00 5A",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k85": {
+		"name":"3",
+		"vkCode":"63",
+		"keycode":"00 00 00 5B",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k86": {
+		"name":"Enter",
+		"vkCode":"0D",
+		"keycode":"00 00 00 58",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k87": {
+		"name":"Ctrl",
+		"vkCode":"A2",
+		"keycode":"00 00 00 E0",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k88": {
+		"name":"Win",
+		"vkCode":"5B",
+		"keycode":"00 00 00 E3",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k89": {
+		"name":"Alt",
+		"vkCode":"A4",
+		"keycode":"00 00 00 E2",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k90": {
+		"name":"Space",
+		"vkCode":"20",
+		"keycode":"00 00 00 2C",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k91": {
+		"name":"Alt",
+		"vkCode":"A3",
+		"keycode":"00 00 00 E6",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k92": {
+		"name":"Win",
+		"vkCode":"A3",
+		"keycode":"00 00 E6 00",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k93": {
+		"name":"Ctrl",
+		"vkCode":"A3",
+		"keycode":"00 00 00 E4",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k94": {
+		"name":"Left",
+		"vkCode":"25",
+		"keycode":"00 00 00 50",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k95": {
+		"name":"Down",
+		"vkCode":"28",
+		"keycode":"00 00 00 51",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k96": {
+		"name":"Right",
+		"vkCode":"27",
+		"keycode":"00 00 00 4F",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k97": {
+		"name":"0",
+		"vkCode":"60",
+		"keycode":"00 00 00 62",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	},
+	"k98": {
+		"name":".",
+		"vkCode":"6E",
+		"keycode":"00 00 00 63",
+		"longPress":"0",
+		"longPressTime":"0",
+		"changeFuncType":"0",
+		"changeFuncIndex":"0"
+	}
+  }
+}

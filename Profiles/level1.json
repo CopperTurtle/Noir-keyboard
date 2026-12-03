@@ -1,0 +1,886 @@
+{
+    "keyboard": {
+        "k1": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 29",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Esc",
+            "vkCode": "1B"
+        },
+        "k10": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 42",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F9",
+            "vkCode": "78"
+        },
+        "k11": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 43",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F10",
+            "vkCode": "79"
+        },
+        "k12": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 44",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F11",
+            "vkCode": "7A"
+        },
+        "k13": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 45",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F12",
+            "vkCode": "7B"
+        },
+        "k14": {
+            "changeFuncIndex": "43",
+            "changeFuncType": "1",
+            "keycode": "00 00 00 4A",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Del",
+            "vkCode": "2E"
+        },
+        "k15": {
+            "changeFuncIndex": "43",
+            "changeFuncType": "1",
+            "keycode": "00 00 00 4A",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "End",
+            "vkCode": "23"
+        },
+        "k16": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 4B",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Pg Up",
+            "vkCode": "21"
+        },
+        "k17": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 4E",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Pg Dn",
+            "vkCode": "22"
+        },
+        "k18": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 35",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "~",
+            "vkCode": "C0"
+        },
+        "k19": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 1E",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "1",
+            "vkCode": "31"
+        },
+        "k2": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 3A",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F1",
+            "vkCode": "70"
+        },
+        "k20": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 1F",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "2",
+            "vkCode": "32"
+        },
+        "k21": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 20",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "3",
+            "vkCode": "33"
+        },
+        "k22": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 21",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "4",
+            "vkCode": "34"
+        },
+        "k23": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 22",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "5",
+            "vkCode": "35"
+        },
+        "k24": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 23",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "6",
+            "vkCode": "36"
+        },
+        "k25": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 24",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "7",
+            "vkCode": "37"
+        },
+        "k26": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 25",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "8",
+            "vkCode": "38"
+        },
+        "k27": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 26",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "9",
+            "vkCode": "39"
+        },
+        "k28": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 27",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "0",
+            "vkCode": "30"
+        },
+        "k29": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 2D",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "-",
+            "vkCode": "BD"
+        },
+        "k3": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 3B",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F2",
+            "vkCode": "71"
+        },
+        "k30": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 2E",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "=",
+            "vkCode": "BB"
+        },
+        "k31": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 2A",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Backspace",
+            "vkCode": "08"
+        },
+        "k32": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 53",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Num",
+            "vkCode": "90"
+        },
+        "k33": {
+            "changeFuncIndex": "48",
+            "changeFuncType": "1",
+            "keycode": "00 00 00 46",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "/",
+            "vkCode": "6F"
+        },
+        "k34": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 55",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "*",
+            "vkCode": "6A"
+        },
+        "k35": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 56",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "-",
+            "vkCode": "6A"
+        },
+        "k36": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 2B",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Tab",
+            "vkCode": "09"
+        },
+        "k37": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 14",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Q",
+            "vkCode": "51"
+        },
+        "k38": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 1A",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "W",
+            "vkCode": "57"
+        },
+        "k39": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 08",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "E",
+            "vkCode": "45"
+        },
+        "k4": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 3C",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F3",
+            "vkCode": "72"
+        },
+        "k40": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 15",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "R",
+            "vkCode": "52"
+        },
+        "k41": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 17",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "T",
+            "vkCode": "54"
+        },
+        "k42": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 1C",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Y",
+            "vkCode": "59"
+        },
+        "k43": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 18",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "U",
+            "vkCode": "55"
+        },
+        "k44": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 0C",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "I",
+            "vkCode": "49"
+        },
+        "k45": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 12",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "O",
+            "vkCode": "4F"
+        },
+        "k46": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 13",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "P",
+            "vkCode": "50"
+        },
+        "k47": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 2F",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "{",
+            "vkCode": "DB"
+        },
+        "k48": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 30",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "}",
+            "vkCode": "DD"
+        },
+        "k49": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 31",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "|",
+            "vkCode": "DC"
+        },
+        "k5": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 3D",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F4",
+            "vkCode": "73"
+        },
+        "k50": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 5F",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "7",
+            "vkCode": "67"
+        },
+        "k51": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 60",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "8",
+            "vkCode": "68"
+        },
+        "k52": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 61",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "9",
+            "vkCode": "69"
+        },
+        "k53": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 57",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "+",
+            "vkCode": "6B"
+        },
+        "k54": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 39",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "CapsLock",
+            "vkCode": "14"
+        },
+        "k55": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 04",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "A",
+            "vkCode": "41"
+        },
+        "k56": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 16",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "S",
+            "vkCode": "53"
+        },
+        "k57": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 07",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "D",
+            "vkCode": "44"
+        },
+        "k58": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 09",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F",
+            "vkCode": "46"
+        },
+        "k59": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 0A",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "G",
+            "vkCode": "47"
+        },
+        "k6": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 3E",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F5",
+            "vkCode": "74"
+        },
+        "k60": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 0B",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "H",
+            "vkCode": "48"
+        },
+        "k61": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 0D",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "J",
+            "vkCode": "4A"
+        },
+        "k62": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 0E",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "K",
+            "vkCode": "4B"
+        },
+        "k63": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 0F",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "L",
+            "vkCode": "4C"
+        },
+        "k64": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 33",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": ":",
+            "vkCode": "BA"
+        },
+        "k65": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 34",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "'",
+            "vkCode": "DE"
+        },
+        "k66": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 28",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Enter",
+            "vkCode": "0D"
+        },
+        "k67": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 5C",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "4",
+            "vkCode": "64"
+        },
+        "k68": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 5D",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "5",
+            "vkCode": "65"
+        },
+        "k69": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 5E",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "6",
+            "vkCode": "66"
+        },
+        "k7": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 3F",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F6",
+            "vkCode": "75"
+        },
+        "k70": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 E1",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Shift",
+            "vkCode": "A0"
+        },
+        "k71": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 1D",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Z",
+            "vkCode": "5A"
+        },
+        "k72": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 1B",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "X",
+            "vkCode": "58"
+        },
+        "k73": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 06",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "C",
+            "vkCode": "43"
+        },
+        "k74": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 19",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "V",
+            "vkCode": "56"
+        },
+        "k75": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 05",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "B",
+            "vkCode": "42"
+        },
+        "k76": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 11",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "N",
+            "vkCode": "4E"
+        },
+        "k77": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 10",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "M",
+            "vkCode": "4D"
+        },
+        "k78": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 36",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "<",
+            "vkCode": "BC"
+        },
+        "k79": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 37",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": ">",
+            "vkCode": "BE"
+        },
+        "k8": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 40",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F7",
+            "vkCode": "76"
+        },
+        "k80": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 38",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "?",
+            "vkCode": "BF"
+        },
+        "k81": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 E5",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Shift",
+            "vkCode": "A1"
+        },
+        "k82": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 52",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Up",
+            "vkCode": "26"
+        },
+        "k83": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 59",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "1",
+            "vkCode": "61"
+        },
+        "k84": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 5A",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "2",
+            "vkCode": "62"
+        },
+        "k85": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 5B",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "3",
+            "vkCode": "63"
+        },
+        "k86": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 58",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Enter",
+            "vkCode": "0D"
+        },
+        "k87": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 E0",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Ctrl",
+            "vkCode": "A2"
+        },
+        "k88": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 E3",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Win",
+            "vkCode": "5B"
+        },
+        "k89": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 E2",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Alt",
+            "vkCode": "A4"
+        },
+        "k9": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 41",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "F8",
+            "vkCode": "77"
+        },
+        "k90": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 2C",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Space",
+            "vkCode": "20"
+        },
+        "k91": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 E6",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Alt",
+            "vkCode": "A3"
+        },
+        "k92": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 E6",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Win",
+            "vkCode": "A3"
+        },
+        "k93": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 E4",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Ctrl",
+            "vkCode": "A3"
+        },
+        "k94": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 50",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Left",
+            "vkCode": "25"
+        },
+        "k95": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 51",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Down",
+            "vkCode": "28"
+        },
+        "k96": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 4F",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "Right",
+            "vkCode": "27"
+        },
+        "k97": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 62",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": "0",
+            "vkCode": "60"
+        },
+        "k98": {
+            "changeFuncIndex": "0",
+            "changeFuncType": "0",
+            "keycode": "00 00 00 63",
+            "longPress": "0",
+            "longPressTime": "0",
+            "name": ".",
+            "vkCode": "6E"
+        }
+    }
+}

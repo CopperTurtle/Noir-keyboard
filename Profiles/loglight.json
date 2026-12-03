@@ -1,0 +1,59 @@
+{
+    "keyboard": {
+        "effect": 4,
+        "no1": {
+            "RBG_B": "0",
+            "RBG_G": "0",
+            "RBG_R": "0",
+            "brightness": 0,
+            "defcolorinde": 0,
+            "location": 0,
+            "speed": 0
+        },
+        "no2": {
+            "RBG_B": "117",
+            "RBG_G": "120",
+            "RBG_R": "255",
+            "brightness": 3,
+            "defcolorinde": 0,
+            "location": 0,
+            "speed": 3
+        },
+        "no3": {
+            "RBG_B": "110",
+            "RBG_G": "156",
+            "RBG_R": "254",
+            "brightness": 3,
+            "defcolorinde": 1,
+            "location": 0,
+            "speed": 3
+        },
+        "no4": {
+            "RBG_B": "97",
+            "RBG_G": "242",
+            "RBG_R": "211",
+            "brightness": 4,
+            "defcolorinde": 5,
+            "location": 0,
+            "speed": 4
+        },
+        "no5": {
+            "RBG_B": "117",
+            "RBG_G": "120",
+            "RBG_R": "255",
+            "brightness": 1,
+            "defcolorinde": 15,
+            "location": 0,
+            "speed": 1
+        },
+        "no6": {
+            "RBG_B": "117",
+            "RBG_G": "120",
+            "RBG_R": "255",
+            "brightness": 6,
+            "defcolorinde": 15,
+            "location": 0,
+            "speed": 2
+        }
+    }
+}

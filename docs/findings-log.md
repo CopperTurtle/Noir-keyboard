@@ -81,3 +81,23 @@ Compared with the `level1.json` drift (entry above):
 HYPOTHESIS: two of the three changes make the keys match the Noir keycaps, so `level1.json` may be partly an intended Noir layout, not pure corruption. k15 (End sending Home) is the one that looks wrong. Test (read-only, no writes): press the `Home`, `End` and `Print` keys in a key-event viewer and note what each sends.
 
 Design use: `design/gen_assets.py` draws this layout and these legends; per-key geometry in `design/assets/keys.json`.
+
+## 2026-12-03 — Drift check on the device (read-only key events)
+
+Action: `python tools/keytest.py` (low-level hook on the PC, nothing sent to the keyboard), wired USB. Pressed the keys by their keycap legend.
+
+| Keycap | Slot | Host received | Vendor default | level1.json | Result |
+|--------|------|---------------|----------------|-------------|--------|
+| Home | k14 | `vk 0x24 HOME`, scan E0 47 | Del | Home | sends Home |
+| End | k15 | `vk 0x23 END`, scan E0 4F | End | Home | sends End (default) |
+| PgUp | k16 | `vk 0x21 PGUP`, scan E0 49 | Pg Up | - | default |
+| PgDn | k17 | `vk 0x22 PGDN`, scan E0 51 | Pg Dn | - | default |
+| Print | k33 | `vk 0x6F KEYPAD /`, scan E0 35 | Keypad / | PrintScreen | sends Keypad / (default) |
+
+Status: CONFIRMED (observed host events, repeated 2-4 times each).
+
+- The `level1.json` remaps for k15 (End → Home) and k33 (KP / → PrtSc) are **not active on the device**. The keyboard behaves like the vendor default on these keys, so this drift lives in the file only.
+- k14 sends Home, not the vendor-default Del. HYPOTHESIS: the Noir firmware default for this slot is Home (it matches the keycap), and `defaultkeyfunc.json` is the generic Yunzii default. Not proven: the onboard keymap has not been read.
+- The `Print` keycap sends Keypad /, so this key's legend does not match its default function (maybe PrtSc is on an Fn layer; untested).
+
+Next (read-only): none needed for these keys. Before any keymap write, the Key Mapping Safety Protocol still applies in full.

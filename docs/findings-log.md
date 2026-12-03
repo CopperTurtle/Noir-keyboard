@@ -113,3 +113,16 @@ Finding: `05AC:024F`, product string `IF98S Gaming Keyboard`, 3 USB interfaces. 
 - Interface 1 Col05 is a vendor collection (`FF00`, report ID 3, 3-byte input). Unknown use.
 
 Next (read-only): capture vendor-app traffic on `MI_02` with USBPcap to see which of feature / output reports carry lighting commands.
+
+## 2026-12-03 — Vendor app hangs on launch; USB capture of the launch (read-only)
+
+Action: `tools/capture.ps1 idle-open` (USBPcapCMD on `\.\USBPcap1`, device address 1 = the keyboard), then launched `Noir x Yunzii IF98 Pro Driver.exe` 1.0.0.2. It hung at once (spinner, "Not Responding") and was closed from the Windows hang dialog.
+
+Finding: the app hangs before it sends anything to the keyboard. Status: CONFIRMED.
+- Event Viewer: `Application Hang` (1002) at 22:46:07 and 22:50:02. The second hang falls inside the capture window (22:49:18-22:50:12).
+- The capture holds only the injected descriptors and one boot-keyboard input report (the Enter key that stopped the capture). It holds no control transfer (`SET_REPORT` / `GET_REPORT`) and no interrupt-OUT transfer. So the app sent no feature or output report during the launch.
+- Therefore this launch wrote nothing to the device, and the keymap and lighting are unchanged.
+- HYPOTHESIS: the hang is host-side. It is either a blocking `ReadFile` on `MI_02` that waits for an input report the keyboard never sends, or a UI or init problem. A capture cannot tell these apart, because hidclass NAK polling is not recorded.
+- The earlier `static-red` capture (22:40) is empty too. The app never got as far as the lighting page.
+
+Next (read-only): find the lighting packet layout statically in `Driver.exe`: the code that fills the 9-byte feature or 65-byte output buffer before `HidD_SetFeature` / `WriteFile`.

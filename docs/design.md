@@ -10,7 +10,7 @@ Old Figma file (frozen, superseded): https://www.figma.com/design/s34wAgt5v8TjAj
 Round-dot halftone on cool ink, like a cloudy night sky in ink / slate / bone (about 11 px dot pitch, dot area = tone). The chrome stays neutral; colour appears only where it means LED colour (keyboard preview dots, colour swatches).
 
 - Pixel = dot. Effects, sliders and art are dot matrices.
-- The keyboard preview is a top-down drawing of the user's **white** Noir x Yunzii IF98 Pro. Each physical key carries a dot matrix below its legend; dot colour = that key's LED colour.
+- The keyboard preview is a top-down drawing of the user's **white** Noir x Yunzii IF98 Pro. Each key's LED shows as a halftone glow around its cap in that key's colour.
 - Selection = inverted block (paper fill, ink text).
 
 ## Tokens (FigCraft variables, collection `Noir`, mode `Halftone`)
@@ -19,11 +19,11 @@ Round-dot halftone on cool ink, like a cloudy night sky in ink / slate / bone (a
 |-------|-------|-----|-----------------|
 | color/ink | #080F19 | window background | - |
 | color/panel | #0E1620 | raised panels, tiles | - |
-| color/slate | #525D5D | borders, dark dots, disabled text, dark keycaps | 2.8:1 (never body text) |
+| color/slate | #525D5D | borders, dark dots, disabled text | 2.8:1 (never body text) |
 | color/sage | #8D9490 | muted text, captions | 6.2:1 (AA) |
-| color/silver | #BEC1B9 | mid tone, grey keycaps | 10.5:1 |
-| color/bone | #E6E7DA | secondary text, light dots, alpha keycaps | 15.4:1 |
-| color/paper | #FBF9E9 | primary text, active/inverted fills, keyboard case | 18.2:1 |
+| color/silver | #BEC1B9 | mid tone | 10.5:1 |
+| color/bone | #E6E7DA | secondary text, light dots | 15.4:1 |
+| color/paper | #FBF9E9 | primary text, active/inverted fills | 18.2:1 |
 
 Ink text on paper fills: 18.2:1. Sage on panel: 5.9:1. Slate fails text contrast, so it is used only for borders, decoration and disabled states.
 Status uses shape and text, not colour (filled dot = active, dashed outline = later, `HYP.` tag = hypothesis).
@@ -34,12 +34,13 @@ Spacing: content padding 32, section gap 18-20, panel padding 20, radius 2 (cont
 
 ## Keyboard preview (physical layout)
 
-Source: top-down IF98 photo (TechPowerUp review) and Noir white product photos (Tokopedia listing). 1800 layout, 19.25u wide, numpad after a 0.25u gap, arrow cluster 0.2u lower than its rows, nameplate above the numpad.
+Source: the user's own top-down photo of their white Noir x Yunzii IF98 Pro (2026-12-03). Earlier stock photos showed a nameplate above the numpad; this unit has none.
 
-- 98 vendor slots (`k1..k98`, order from `defaultkeyfunc.json`), **94 physical keys**. `k14..k17` (Del/End/PgUp/PgDn) sit where the nameplate is: drawn as ghost slots on the plate. HYPOTHESIS, see `docs/findings-log.md`.
-- `k92` is labelled `FN` (the vendor file says `Win`; the photos show Fn).
-- White colourway on the palette: case paper, alphas bone, modifiers/numpad operators silver, Esc / Enter / Space / arrows / keypad Enter slate (approximate, from product photos).
-- Geometry per key (px, unit 46, case padding 14) is in `design/assets/keys.json`. The app can reuse it for hit-testing and drawing so the LED preview matches the board.
+- 1800 layout, 19.25u wide, **98 physical keys**: Home / End / PgUp / PgDn above the numpad, numpad after a 0.25u gap, arrow cluster about 0.1u lower than its rows.
+- Order and ids `k1..k98` come from `defaultkeyfunc.json`; legends come from the keycaps (k14 `Home`, k33 `Print`, k32 `Num Lock`, k92 `Fn`, numpad sub-legends Home/↑/PgUp/←/→/End/↓/PgDn/Ins/Del).
+- Keycap colours (device-render colours, not UI tokens): cream `#EEEAD9` (alphas, numbers, F1-F4, F9-F12, numpad digits), grey `#C9CAC3` (F5-F8, Home/End/PgUp/PgDn, Backspace, numpad operators, Tab, Caps, Shifts, bottom modifiers), dark `#3A3E41` (Esc, Enter, Space, arrows, keypad Enter). Case `#F3F1E7`, edge `#D8D5C7`, legends `#16191C` (paper on dark caps). Legend font: Segoe UI Semibold/Bold.
+- Keycaps are not shine-through. Each key's LED is drawn as a halftone glow (3 px dot pitch) on the white plate around its cap, plus a 22% tint on the cap skirt. Lighting shows the photo's rainbow: blue on the left, through green and yellow, to red on the right.
+- Geometry per key (px, unit 46, gap 5, case padding 14, plus legend data) is in `design/assets/keys.json`. The app can reuse it for hit-testing and drawing so the LED preview matches the board.
 
 ## Node structure
 
@@ -62,11 +63,11 @@ Page `Screens`, three 1280x800 frames side by side: `Lighting` (x 0), `Keymap` (
     └── screen body (below)
 ```
 
-Lighting body: `KeyboardPreview` (996x341: `Board` PNG + `KeyLabels` text group), `Caption/Effect` + `EffectGrid` (3x3 grid of `EffectTile`, selected `EffectTile/Selected` = WAVE, inverted), `Caption/Params` + Brightness/Speed (label, value, `Slider/*` dot bar of 40 cells) + `Segmented/Direction` + `Swatches` (LED colours, `Swatch/Add`), `Divider`, `FooterNote` ("DRY RUN FIRST ..."), `Actions` (`Button/Secondary` RESET, `Button/Primary` "[ APPLY TO DEVICE ]").
+Lighting body: `KeyboardPreview` (996x341: `Board` PNG + `KeyLegends` text group), `Caption/Effect` + `EffectGrid` (3x3 grid of `EffectTile`, selected `EffectTile/Selected` = WAVE, inverted), `Caption/Params` + Brightness/Speed (label, value, `Slider/*` dot bar of 40 cells) + `Segmented/Direction` + `Swatches` (LED colours, `Swatch/Add`), `Divider`, `FooterNote` ("DRY RUN FIRST ..."), `Actions` (`Button/Secondary` RESET, `Button/Primary` "[ APPLY TO DEVICE ]").
 
-Keymap body: `Segmented/Mode` (HOST (SAFE) active, ONBOARD · LOCKED), `KeyboardPreview` (monochrome board, k33 selected and inverted, drift keys tagged with a corner triangle, k14/k15 ghost slots on the nameplate), `SelectedKeyPanel` (key name, default / level1.json / onboard values, `Dropdown`, RESTORE DEFAULT + "[ APPLY ON HOST ]"), `DriftCard` (bone border; k14 DEL → HOME, k15 END → HOME, k33 KP / → PRTSC; source line).
+Keymap body: `Segmented/Mode` (HOST (SAFE) active, ONBOARD · LOCKED), `KeyboardPreview` (board without LED glow, k15 selected: ink cap + ink ring, drift keys tagged with a corner triangle), `SelectedKeyPanel` (key name, default / level1.json / onboard values, `Dropdown`, RESTORE DEFAULT + "[ APPLY ON HOST ]"), `DriftCard` (bone border; k14 DEL → HOME matches keycap, k15 END → HOME suspect, k33 KP / → PRTSC matches keycap `Print`; source line).
 
-Device body: `Hero` (halftone sky PNG + `ModelPlate`), `IdentityPanel` (model, VID:PID / interface / report marked HYP., firmware `—`), `ConnectionPanel` (`Mode/Active` WIRED USB, `Mode/Later` 2.4 GHz and Bluetooth with dashed outline), `BackupsPanel` (vendor profile copy, no device dump yet, READ BACKUP locked), `HidLog` (mono hex log, read-only lines).
+Device body: `Hero` (halftone sky PNG + `ModelPlate`: "1800 LAYOUT · 98 KEYS · WHITE · PER-KEY RGB"), `IdentityPanel` (model, VID:PID / interface / report marked HYP., firmware `—`), `ConnectionPanel` (`Mode/Active` WIRED USB, `Mode/Later` 2.4 GHz and Bluetooth with dashed outline), `BackupsPanel` (vendor profile copy, no device dump yet, READ BACKUP locked), `HidLog` (mono hex log, read-only lines).
 
 ## Implementation notes (egui)
 

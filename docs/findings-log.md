@@ -60,12 +60,24 @@ HYPOTHESIS:
 
 Not yet done: trace `WriteFile`/`ReadFile` buffers and sizes; map each `SetFeature` site to its UI action (needs Ghidra or a capture); confirm VID:PID and interface 2 on the real device.
 
-## 2026-12-03 — Physical layout vs. vendor key list (photos only, no device I/O)
+## 2026-12-03 — Physical layout vs. vendor key list (photo of my own board, no device I/O)
 
-Sources: top-down photo of the IF98 (TechPowerUp review, `keyboard-1.jpg`) and Noir x Yunzii IF98 Pro white product photos (Tokopedia listing).
+Source: my own top-down photo of the white Noir x Yunzii IF98 Pro, RGB on. (Replaces an earlier note based on stock IF98 photos, which show a nameplate above the numpad; my unit has none.)
 
-Finding: the board is an 1800 layout with **94 physical keys**. Right of F12 there is a nameplate above the numpad, not keys. The numpad carries Del (on `.`), End (`1`), PgDn (`3`), PgUp (`9`), Home (`7`), Ins (`0`) as secondary legends. The right-hand modifier between Alt and Ctrl is Fn. Status: CONFIRMED for the photographed boards; not yet checked on my unit.
+Finding: 1800 layout with **98 physical keys**, matching the 98 `k` slots in `defaultkeyfunc.json`. Status: CONFIRMED (photo).
+- Top row after F12: `Home`, `End`, `PgUp`, `PgDn` keycaps (vendor names for k14..k17: Del, End, Pg Up, Pg Dn).
+- Numpad top row: `Num Lock`, `Print`, `×`, `−` (vendor names k32..k35: Num, /, *, -).
+- Right modifiers: Alt, Fn, Ctrl (vendor name for k92: Win).
+- Keycaps are not shine-through; the LEDs light the plate around each cap.
 
-HYPOTHESIS: `defaultkeyfunc.json` lists 98 slots because the firmware matrix has 4 unpopulated positions; `k14..k17` (Del/End/PgUp/PgDn, right after F12) are those slots. If true, the `level1.json` drift on `k14` (Del → Home) and `k15` (End → Home) has no physical key to act on, and only `k33` (KP / → PrtSc) is user-visible. Test: press KP `/` and see whether it sends PrtSc.
+Compared with the `level1.json` drift (entry above):
 
-Design use: `design/gen_assets.py` draws this layout; per-key geometry in `design/assets/keys.json`.
+| Key | Vendor default | level1.json | Keycap legend | Match? |
+|-----|----------------|-------------|---------------|--------|
+| k14 | Del (`4C`) | Home (`4A`) | Home | yes |
+| k15 | End (`4D`) | Home (`4A`) | End | **no** |
+| k33 | Keypad / (`54`) | PrintScreen (`46`) | Print | yes |
+
+HYPOTHESIS: two of the three changes make the keys match the Noir keycaps, so `level1.json` may be partly an intended Noir layout, not pure corruption. k15 (End sending Home) is the one that looks wrong. Test (read-only, no writes): press the `Home`, `End` and `Print` keys in a key-event viewer and note what each sends.
+
+Design use: `design/gen_assets.py` draws this layout and these legends; per-key geometry in `design/assets/keys.json`.

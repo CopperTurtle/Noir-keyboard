@@ -1,95 +1,131 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="914" height="325" viewBox="0 0 914 325">
-<text x="21" y="28" font-family="Cascadia Mono" font-size="9" fill="#FBF9E9">ESC</text>
-<text x="113" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F1</text>
-<text x="159" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F2</text>
-<text x="205" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F3</text>
-<text x="251" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F4</text>
-<text x="320" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F5</text>
-<text x="366" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F6</text>
-<text x="412" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F7</text>
-<text x="458" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F8</text>
-<text x="527" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F9</text>
-<text x="573" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F10</text>
-<text x="619" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F11</text>
-<text x="665" y="28" font-family="Cascadia Mono" font-size="9" fill="#080F19">F12</text>
-<text x="21" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">~</text>
-<text x="67" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">1</text>
-<text x="113" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">2</text>
-<text x="159" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">3</text>
-<text x="205" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">4</text>
-<text x="251" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">5</text>
-<text x="297" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">6</text>
-<text x="343" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">7</text>
-<text x="389" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">8</text>
-<text x="435" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">9</text>
-<text x="481" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">0</text>
-<text x="527" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">-</text>
-<text x="573" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">=</text>
-<text x="619" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">BKSP</text>
-<text x="723" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">NUM</text>
-<text x="769" y="86" font-family="Cascadia Mono" font-size="9" fill="#FBF9E9">/</text>
-<text x="815" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">*</text>
-<text x="861" y="86" font-family="Cascadia Mono" font-size="9" fill="#080F19">-</text>
-<text x="21" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">TAB</text>
-<text x="90" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">Q</text>
-<text x="136" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">W</text>
-<text x="182" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">E</text>
-<text x="228" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">R</text>
-<text x="274" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">T</text>
-<text x="320" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">Y</text>
-<text x="366" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">U</text>
-<text x="412" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">I</text>
-<text x="458" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">O</text>
-<text x="504" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">P</text>
-<text x="550" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">{</text>
-<text x="596" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">}</text>
-<text x="642" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">|</text>
-<text x="723" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">7</text>
-<text x="769" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">8</text>
-<text x="815" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">9</text>
-<text x="861" y="132" font-family="Cascadia Mono" font-size="9" fill="#080F19">+</text>
-<text x="21" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">CAPS</text>
-<text x="101" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">A</text>
-<text x="147" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">S</text>
-<text x="193" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">D</text>
-<text x="239" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">F</text>
-<text x="285" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">G</text>
-<text x="331" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">H</text>
-<text x="377" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">J</text>
-<text x="423" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">K</text>
-<text x="469" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">L</text>
-<text x="515" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">:</text>
-<text x="561" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">'</text>
-<text x="607" y="178" font-family="Cascadia Mono" font-size="9" fill="#FBF9E9">ENTER</text>
-<text x="723" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">4</text>
-<text x="769" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">5</text>
-<text x="815" y="178" font-family="Cascadia Mono" font-size="9" fill="#080F19">6</text>
-<text x="21" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">SHIFT</text>
-<text x="125" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">Z</text>
-<text x="171" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">X</text>
-<text x="217" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">C</text>
-<text x="263" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">V</text>
-<text x="309" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">B</text>
-<text x="355" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">N</text>
-<text x="401" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">M</text>
-<text x="447" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">&lt;</text>
-<text x="493" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">&gt;</text>
-<text x="539" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">?</text>
-<text x="585" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">SHIFT</text>
-<text x="665" y="233" font-family="Cascadia Mono" font-size="9" fill="#FBF9E9">↑</text>
-<text x="723" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">1</text>
-<text x="769" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">2</text>
-<text x="815" y="224" font-family="Cascadia Mono" font-size="9" fill="#080F19">3</text>
-<text x="861" y="224" font-family="Cascadia Mono" font-size="9" fill="#FBF9E9">ENTER</text>
-<text x="21" y="270" font-family="Cascadia Mono" font-size="9" fill="#080F19">CTRL</text>
-<text x="79" y="270" font-family="Cascadia Mono" font-size="9" fill="#080F19">WIN</text>
-<text x="136" y="270" font-family="Cascadia Mono" font-size="9" fill="#080F19">ALT</text>
-<text x="481" y="270" font-family="Cascadia Mono" font-size="9" fill="#080F19">ALT</text>
-<text x="527" y="270" font-family="Cascadia Mono" font-size="9" fill="#080F19">FN</text>
-<text x="573" y="270" font-family="Cascadia Mono" font-size="9" fill="#080F19">CTRL</text>
-<text x="619" y="279" font-family="Cascadia Mono" font-size="9" fill="#FBF9E9">←</text>
-<text x="665" y="279" font-family="Cascadia Mono" font-size="9" fill="#FBF9E9">↓</text>
-<text x="711" y="279" font-family="Cascadia Mono" font-size="9" fill="#FBF9E9">→</text>
-<text x="769" y="270" font-family="Cascadia Mono" font-size="9" fill="#080F19">0</text>
-<text x="815" y="270" font-family="Cascadia Mono" font-size="9" fill="#080F19">.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="913" height="320" viewBox="0 0 913 320">
+<text x="23.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#FBF9E9" text-anchor="start">ESC</text>
+<text x="115.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F1</text>
+<text x="161.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F2</text>
+<text x="207.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F3</text>
+<text x="253.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F4</text>
+<text x="323.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F5</text>
+<text x="369.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F6</text>
+<text x="415.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F7</text>
+<text x="461.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F8</text>
+<text x="529.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F9</text>
+<text x="575.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F10</text>
+<text x="621.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F11</text>
+<text x="667.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">F12</text>
+<text x="725.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Home</text>
+<text x="771.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#FBF9E9" text-anchor="start">End</text>
+<text x="817.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">PgUp</text>
+<text x="863.0" y="29.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">PgDn</text>
+<text x="23.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">~</text>
+<text x="23.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">`</text>
+<text x="69.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">!</text>
+<text x="69.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">1</text>
+<text x="115.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">@</text>
+<text x="115.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">2</text>
+<text x="161.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">#</text>
+<text x="161.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">3</text>
+<text x="207.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">$</text>
+<text x="207.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">4</text>
+<text x="253.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">%</text>
+<text x="253.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">5</text>
+<text x="299.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">^</text>
+<text x="299.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">6</text>
+<text x="345.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">&amp;</text>
+<text x="345.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">7</text>
+<text x="391.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">*</text>
+<text x="391.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">8</text>
+<text x="437.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">(</text>
+<text x="437.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">9</text>
+<text x="483.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">)</text>
+<text x="483.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">0</text>
+<text x="529.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">_</text>
+<text x="529.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">-</text>
+<text x="575.0" y="87.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">+</text>
+<text x="575.0" y="100.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">=</text>
+<text x="621.0" y="95.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">← Backspace</text>
+<text x="725.0" y="90.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Num</text>
+<text x="725.0" y="100.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Lock</text>
+<text x="771.0" y="87.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Print</text>
+<text x="817.0" y="87.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">×</text>
+<text x="863.0" y="87.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">−</text>
+<text x="23.0" y="141.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Tab</text>
+<text x="93.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">Q</text>
+<text x="139.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">W</text>
+<text x="185.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">E</text>
+<text x="231.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">R</text>
+<text x="277.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">T</text>
+<text x="323.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">Y</text>
+<text x="369.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">U</text>
+<text x="415.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">I</text>
+<text x="461.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">O</text>
+<text x="507.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">P</text>
+<text x="553.0" y="133.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">{</text>
+<text x="553.0" y="146.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">[</text>
+<text x="599.0" y="133.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">}</text>
+<text x="599.0" y="146.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">]</text>
+<text x="645.0" y="133.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">|</text>
+<text x="645.0" y="146.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">\</text>
+<text x="725.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">7</text>
+<text x="725.0" y="152.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">Home</text>
+<text x="771.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">8</text>
+<text x="771.0" y="152.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">↑</text>
+<text x="817.0" y="136.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">9</text>
+<text x="817.0" y="152.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">PgUp</text>
+<text x="863.0" y="133.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">+</text>
+<text x="23.0" y="187.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Caps Lock</text>
+<text x="104.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">A</text>
+<text x="150.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">S</text>
+<text x="196.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">D</text>
+<text x="242.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">F</text>
+<text x="288.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">G</text>
+<text x="334.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">H</text>
+<text x="380.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">J</text>
+<text x="426.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">K</text>
+<text x="472.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">L</text>
+<text x="518.0" y="179.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">:</text>
+<text x="518.0" y="192.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">;</text>
+<text x="564.0" y="179.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">&quot;</text>
+<text x="564.0" y="192.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">'</text>
+<text x="610.0" y="187.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#FBF9E9" text-anchor="start">↵ Enter</text>
+<text x="725.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">4</text>
+<text x="725.0" y="198.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">←</text>
+<text x="771.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">5</text>
+<text x="817.0" y="182.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">6</text>
+<text x="817.0" y="198.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">→</text>
+<text x="23.0" y="233.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">⇧ Shift</text>
+<text x="127.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">Z</text>
+<text x="173.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">X</text>
+<text x="219.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">C</text>
+<text x="265.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">V</text>
+<text x="311.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">B</text>
+<text x="357.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">N</text>
+<text x="403.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">M</text>
+<text x="449.0" y="225.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">&lt;</text>
+<text x="449.0" y="238.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">,</text>
+<text x="495.0" y="225.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">&gt;</text>
+<text x="495.0" y="238.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">.</text>
+<text x="541.0" y="225.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">?</text>
+<text x="541.0" y="238.0" font-family="Segoe UI" font-size="10" font-weight="600" fill="#16191C" text-anchor="start">/</text>
+<text x="587.0" y="233.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">⇧ Shift</text>
+<text x="680.5" y="240.5" font-family="Segoe UI" font-size="13" font-weight="700" fill="#FBF9E9" text-anchor="middle">↑</text>
+<text x="725.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">1</text>
+<text x="725.0" y="244.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">End</text>
+<text x="771.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">2</text>
+<text x="771.0" y="244.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">↓</text>
+<text x="817.0" y="228.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">3</text>
+<text x="817.0" y="244.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">PgDn</text>
+<text x="890.0" y="285.0" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#FBF9E9" text-anchor="end">Enter</text>
+<text x="23.0" y="279.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Control</text>
+<text x="81.0" y="279.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Win</text>
+<text x="139.0" y="279.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Alt</text>
+<text x="483.0" y="279.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Alt</text>
+<text x="529.0" y="279.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Fn</text>
+<text x="575.0" y="279.5" font-family="Segoe UI" font-size="8.5" font-weight="600" fill="#16191C" text-anchor="start">Ctrl</text>
+<text x="634.5" y="286.5" font-family="Segoe UI" font-size="13" font-weight="700" fill="#FBF9E9" text-anchor="middle">←</text>
+<text x="680.5" y="286.5" font-family="Segoe UI" font-size="13" font-weight="700" fill="#FBF9E9" text-anchor="middle">↓</text>
+<text x="726.5" y="286.5" font-family="Segoe UI" font-size="13" font-weight="700" fill="#FBF9E9" text-anchor="middle">→</text>
+<text x="771.0" y="274.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">0</text>
+<text x="771.0" y="290.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">Ins</text>
+<text x="817.0" y="274.0" font-family="Segoe UI" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">.</text>
+<text x="817.0" y="290.0" font-family="Segoe UI" font-size="7.5" font-weight="600" fill="#16191C" text-anchor="start">Del</text>
 </svg>

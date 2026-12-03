@@ -1,1085 +1,1379 @@
 {
  "unit": 46,
- "width": 914,
- "height": 325,
+ "width": 913,
+ "height": 320,
  "keys": [
   {
    "id": "k1",
    "name": "Esc",
-   "label": "ESC",
-   "physical": true,
-   "cap": "#525D5D",
+   "legend": [
+    "small",
+    "ESC",
+    ""
+   ],
+   "cap": "#3A3E41",
    "x": 16,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k2",
    "name": "F1",
-   "label": "F1",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "F1",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 108,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k3",
    "name": "F2",
-   "label": "F2",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "F2",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 154,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k4",
    "name": "F3",
-   "label": "F3",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "F3",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 200,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k5",
    "name": "F4",
-   "label": "F4",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "F4",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 246,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k6",
    "name": "F5",
-   "label": "F5",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 315,
+   "legend": [
+    "small",
+    "F5",
+    ""
+   ],
+   "cap": "#C9CAC3",
+   "x": 316,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k7",
    "name": "F6",
-   "label": "F6",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 361,
+   "legend": [
+    "small",
+    "F6",
+    ""
+   ],
+   "cap": "#C9CAC3",
+   "x": 362,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k8",
    "name": "F7",
-   "label": "F7",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 407,
+   "legend": [
+    "small",
+    "F7",
+    ""
+   ],
+   "cap": "#C9CAC3",
+   "x": 408,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k9",
    "name": "F8",
-   "label": "F8",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 453,
+   "legend": [
+    "small",
+    "F8",
+    ""
+   ],
+   "cap": "#C9CAC3",
+   "x": 454,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k10",
    "name": "F9",
-   "label": "F9",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "F9",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 522,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k11",
    "name": "F10",
-   "label": "F10",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "F10",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 568,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k12",
    "name": "F11",
-   "label": "F11",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "F11",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 614,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k13",
    "name": "F12",
-   "label": "F12",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "F12",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 660,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k14",
    "name": "Del",
-   "label": "DEL",
-   "physical": false,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "Home",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 718,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k15",
    "name": "End",
-   "label": "END",
-   "physical": false,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "End",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 764,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k16",
    "name": "Pg Up",
-   "label": "PGUP",
-   "physical": false,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "PgUp",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 810,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k17",
    "name": "Pg Dn",
-   "label": "PGDN",
-   "physical": false,
-   "cap": "#E6E7DA",
+   "legend": [
+    "small",
+    "PgDn",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 856,
    "y": 16,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k18",
    "name": "~",
-   "label": "~",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "dual",
+    "~",
+    "`"
+   ],
+   "cap": "#EEEAD9",
    "x": 16,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k19",
    "name": "1",
-   "label": "1",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "!",
+    "1"
+   ],
+   "cap": "#EEEAD9",
    "x": 62,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k20",
    "name": "2",
-   "label": "2",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "@",
+    "2"
+   ],
+   "cap": "#EEEAD9",
    "x": 108,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k21",
    "name": "3",
-   "label": "3",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "#",
+    "3"
+   ],
+   "cap": "#EEEAD9",
    "x": 154,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k22",
    "name": "4",
-   "label": "4",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "$",
+    "4"
+   ],
+   "cap": "#EEEAD9",
    "x": 200,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k23",
    "name": "5",
-   "label": "5",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "%",
+    "5"
+   ],
+   "cap": "#EEEAD9",
    "x": 246,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k24",
    "name": "6",
-   "label": "6",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "^",
+    "6"
+   ],
+   "cap": "#EEEAD9",
    "x": 292,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k25",
    "name": "7",
-   "label": "7",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "&",
+    "7"
+   ],
+   "cap": "#EEEAD9",
    "x": 338,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k26",
    "name": "8",
-   "label": "8",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "*",
+    "8"
+   ],
+   "cap": "#EEEAD9",
    "x": 384,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k27",
    "name": "9",
-   "label": "9",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "(",
+    "9"
+   ],
+   "cap": "#EEEAD9",
    "x": 430,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k28",
    "name": "0",
-   "label": "0",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    ")",
+    "0"
+   ],
+   "cap": "#EEEAD9",
    "x": 476,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k29",
    "name": "-",
-   "label": "-",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "_",
+    "-"
+   ],
+   "cap": "#EEEAD9",
    "x": 522,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k30",
    "name": "=",
-   "label": "=",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "+",
+    "="
+   ],
+   "cap": "#EEEAD9",
    "x": 568,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k31",
    "name": "Backspace",
-   "label": "BKSP",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "\u2190 Backspace",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 614,
    "y": 74,
-   "w": 88,
-   "h": 42
+   "w": 87,
+   "h": 41
   },
   {
    "id": "k32",
    "name": "Num",
-   "label": "NUM",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "Num\nLock",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 718,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k33",
    "name": "/",
-   "label": "/",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "small",
+    "Print",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 764,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k34",
    "name": "*",
-   "label": "*",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "small",
+    "\u00d7",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 810,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k35",
    "name": "-",
-   "label": "-",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "small",
+    "\u2212",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 856,
    "y": 74,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k36",
    "name": "Tab",
-   "label": "TAB",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "Tab",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 16,
    "y": 120,
-   "w": 65,
-   "h": 42
+   "w": 64,
+   "h": 41
   },
   {
    "id": "k37",
    "name": "Q",
-   "label": "Q",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 85,
+   "legend": [
+    "alpha",
+    "Q",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 86,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k38",
    "name": "W",
-   "label": "W",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 131,
+   "legend": [
+    "alpha",
+    "W",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 132,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k39",
    "name": "E",
-   "label": "E",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 177,
+   "legend": [
+    "alpha",
+    "E",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 178,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k40",
    "name": "R",
-   "label": "R",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 223,
+   "legend": [
+    "alpha",
+    "R",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 224,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k41",
    "name": "T",
-   "label": "T",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 269,
+   "legend": [
+    "alpha",
+    "T",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 270,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k42",
    "name": "Y",
-   "label": "Y",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 315,
+   "legend": [
+    "alpha",
+    "Y",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 316,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k43",
    "name": "U",
-   "label": "U",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 361,
+   "legend": [
+    "alpha",
+    "U",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 362,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k44",
    "name": "I",
-   "label": "I",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 407,
+   "legend": [
+    "alpha",
+    "I",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 408,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k45",
    "name": "O",
-   "label": "O",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 453,
+   "legend": [
+    "alpha",
+    "O",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 454,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k46",
    "name": "P",
-   "label": "P",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 499,
+   "legend": [
+    "alpha",
+    "P",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 500,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k47",
    "name": "{",
-   "label": "{",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 545,
+   "legend": [
+    "dual",
+    "{",
+    "["
+   ],
+   "cap": "#EEEAD9",
+   "x": 546,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k48",
    "name": "}",
-   "label": "}",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 591,
+   "legend": [
+    "dual",
+    "}",
+    "]"
+   ],
+   "cap": "#EEEAD9",
+   "x": 592,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k49",
    "name": "|",
-   "label": "|",
-   "physical": true,
-   "cap": "#BEC1B9",
-   "x": 637,
+   "legend": [
+    "dual",
+    "|",
+    "\\"
+   ],
+   "cap": "#EEEAD9",
+   "x": 638,
    "y": 120,
-   "w": 65,
-   "h": 42
+   "w": 64,
+   "h": 41
   },
   {
    "id": "k50",
    "name": "7",
-   "label": "7",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "7",
+    "Home"
+   ],
+   "cap": "#EEEAD9",
    "x": 718,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k51",
    "name": "8",
-   "label": "8",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "8",
+    "\u2191"
+   ],
+   "cap": "#EEEAD9",
    "x": 764,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k52",
    "name": "9",
-   "label": "9",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "9",
+    "PgUp"
+   ],
+   "cap": "#EEEAD9",
    "x": 810,
    "y": 120,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k53",
    "name": "+",
-   "label": "+",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "small",
+    "+",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 856,
    "y": 120,
-   "w": 42,
-   "h": 88
+   "w": 41,
+   "h": 87
   },
   {
    "id": "k54",
    "name": "CapsLock",
-   "label": "CAPS",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "Caps Lock",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 16,
    "y": 166,
    "w": 76,
-   "h": 42
+   "h": 41
   },
   {
    "id": "k55",
    "name": "A",
-   "label": "A",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 96,
+   "legend": [
+    "alpha",
+    "A",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 97,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k56",
    "name": "S",
-   "label": "S",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 142,
+   "legend": [
+    "alpha",
+    "S",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 143,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k57",
    "name": "D",
-   "label": "D",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 188,
+   "legend": [
+    "alpha",
+    "D",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 189,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k58",
    "name": "F",
-   "label": "F",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 234,
+   "legend": [
+    "alpha",
+    "F",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 235,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k59",
    "name": "G",
-   "label": "G",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 280,
+   "legend": [
+    "alpha",
+    "G",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 281,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k60",
    "name": "H",
-   "label": "H",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 326,
+   "legend": [
+    "alpha",
+    "H",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 327,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k61",
    "name": "J",
-   "label": "J",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 372,
+   "legend": [
+    "alpha",
+    "J",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 373,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k62",
    "name": "K",
-   "label": "K",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 418,
+   "legend": [
+    "alpha",
+    "K",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 419,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k63",
    "name": "L",
-   "label": "L",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 464,
+   "legend": [
+    "alpha",
+    "L",
+    ""
+   ],
+   "cap": "#EEEAD9",
+   "x": 465,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k64",
    "name": ":",
-   "label": ":",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 510,
+   "legend": [
+    "dual",
+    ":",
+    ";"
+   ],
+   "cap": "#EEEAD9",
+   "x": 511,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k65",
    "name": "'",
-   "label": "'",
-   "physical": true,
-   "cap": "#E6E7DA",
-   "x": 556,
+   "legend": [
+    "dual",
+    "\"",
+    "'"
+   ],
+   "cap": "#EEEAD9",
+   "x": 557,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k66",
    "name": "Enter",
-   "label": "ENTER",
-   "physical": true,
-   "cap": "#525D5D",
-   "x": 602,
+   "legend": [
+    "mod",
+    "\u21b5 Enter",
+    ""
+   ],
+   "cap": "#3A3E41",
+   "x": 603,
    "y": 166,
-   "w": 100,
-   "h": 42
+   "w": 98,
+   "h": 41
   },
   {
    "id": "k67",
    "name": "4",
-   "label": "4",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "4",
+    "\u2190"
+   ],
+   "cap": "#EEEAD9",
    "x": 718,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k68",
    "name": "5",
-   "label": "5",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "5",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 764,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k69",
    "name": "6",
-   "label": "6",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "6",
+    "\u2192"
+   ],
+   "cap": "#EEEAD9",
    "x": 810,
    "y": 166,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k70",
    "name": "Shift",
-   "label": "SHIFT",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "\u21e7 Shift",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 16,
    "y": 212,
-   "w": 100,
-   "h": 42
+   "w": 98,
+   "h": 41
   },
   {
    "id": "k71",
    "name": "Z",
-   "label": "Z",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "alpha",
+    "Z",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 120,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k72",
    "name": "X",
-   "label": "X",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "alpha",
+    "X",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 166,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k73",
    "name": "C",
-   "label": "C",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "alpha",
+    "C",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 212,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k74",
    "name": "V",
-   "label": "V",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "alpha",
+    "V",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 258,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k75",
    "name": "B",
-   "label": "B",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "alpha",
+    "B",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 304,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k76",
    "name": "N",
-   "label": "N",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "alpha",
+    "N",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 350,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k77",
    "name": "M",
-   "label": "M",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "alpha",
+    "M",
+    ""
+   ],
+   "cap": "#EEEAD9",
    "x": 396,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k78",
    "name": "<",
-   "label": "<",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "<",
+    ","
+   ],
+   "cap": "#EEEAD9",
    "x": 442,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k79",
    "name": ">",
-   "label": ">",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    ">",
+    "."
+   ],
+   "cap": "#EEEAD9",
    "x": 488,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k80",
    "name": "?",
-   "label": "?",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "dual",
+    "?",
+    "/"
+   ],
+   "cap": "#EEEAD9",
    "x": 534,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k81",
    "name": "Shift",
-   "label": "SHIFT",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "\u21e7 Shift",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 580,
    "y": 212,
    "w": 76,
-   "h": 42
+   "h": 41
   },
   {
    "id": "k82",
    "name": "Up",
-   "label": "\u2191",
-   "physical": true,
-   "cap": "#525D5D",
+   "legend": [
+    "center",
+    "\u2191",
+    ""
+   ],
+   "cap": "#3A3E41",
    "x": 660,
-   "y": 221,
-   "w": 42,
-   "h": 42
+   "y": 217,
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k83",
    "name": "1",
-   "label": "1",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "1",
+    "End"
+   ],
+   "cap": "#EEEAD9",
    "x": 718,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k84",
    "name": "2",
-   "label": "2",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "2",
+    "\u2193"
+   ],
+   "cap": "#EEEAD9",
    "x": 764,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k85",
    "name": "3",
-   "label": "3",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "3",
+    "PgDn"
+   ],
+   "cap": "#EEEAD9",
    "x": 810,
    "y": 212,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k86",
    "name": "Enter",
-   "label": "ENTER",
-   "physical": true,
-   "cap": "#525D5D",
+   "legend": [
+    "mod",
+    "Enter",
+    ""
+   ],
+   "cap": "#3A3E41",
    "x": 856,
    "y": 212,
-   "w": 42,
-   "h": 88
+   "w": 41,
+   "h": 87
   },
   {
    "id": "k87",
    "name": "Ctrl",
-   "label": "CTRL",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "Control",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 16,
    "y": 258,
-   "w": 54,
-   "h": 42
+   "w": 52,
+   "h": 41
   },
   {
    "id": "k88",
    "name": "Win",
-   "label": "WIN",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "Win",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 74,
    "y": 258,
-   "w": 54,
-   "h": 42
+   "w": 52,
+   "h": 41
   },
   {
    "id": "k89",
    "name": "Alt",
-   "label": "ALT",
-   "physical": true,
-   "cap": "#BEC1B9",
-   "x": 131,
+   "legend": [
+    "mod",
+    "Alt",
+    ""
+   ],
+   "cap": "#C9CAC3",
+   "x": 132,
    "y": 258,
-   "w": 54,
-   "h": 42
+   "w": 52,
+   "h": 41
   },
   {
    "id": "k90",
    "name": "Space",
-   "label": "",
-   "physical": true,
-   "cap": "#525D5D",
-   "x": 188,
+   "legend": [
+    "center",
+    "",
+    ""
+   ],
+   "cap": "#3A3E41",
+   "x": 189,
    "y": 258,
-   "w": 284,
-   "h": 42
+   "w": 282,
+   "h": 41
   },
   {
    "id": "k91",
    "name": "Alt",
-   "label": "ALT",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "Alt",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 476,
    "y": 258,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k92",
    "name": "Win",
-   "label": "FN",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "Fn",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 522,
    "y": 258,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k93",
    "name": "Ctrl",
-   "label": "CTRL",
-   "physical": true,
-   "cap": "#BEC1B9",
+   "legend": [
+    "mod",
+    "Ctrl",
+    ""
+   ],
+   "cap": "#C9CAC3",
    "x": 568,
    "y": 258,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k94",
    "name": "Left",
-   "label": "\u2190",
-   "physical": true,
-   "cap": "#525D5D",
+   "legend": [
+    "center",
+    "\u2190",
+    ""
+   ],
+   "cap": "#3A3E41",
    "x": 614,
-   "y": 267,
-   "w": 42,
-   "h": 42
+   "y": 263,
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k95",
    "name": "Down",
-   "label": "\u2193",
-   "physical": true,
-   "cap": "#525D5D",
+   "legend": [
+    "center",
+    "\u2193",
+    ""
+   ],
+   "cap": "#3A3E41",
    "x": 660,
-   "y": 267,
-   "w": 42,
-   "h": 42
+   "y": 263,
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k96",
    "name": "Right",
-   "label": "\u2192",
-   "physical": true,
-   "cap": "#525D5D",
+   "legend": [
+    "center",
+    "\u2192",
+    ""
+   ],
+   "cap": "#3A3E41",
    "x": 706,
-   "y": 267,
-   "w": 42,
-   "h": 42
+   "y": 263,
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k97",
    "name": "0",
-   "label": "0",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    "0",
+    "Ins"
+   ],
+   "cap": "#EEEAD9",
    "x": 764,
    "y": 258,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   },
   {
    "id": "k98",
    "name": ".",
-   "label": ".",
-   "physical": true,
-   "cap": "#E6E7DA",
+   "legend": [
+    "numpad",
+    ".",
+    "Del"
+   ],
+   "cap": "#EEEAD9",
    "x": 810,
    "y": 258,
-   "w": 42,
-   "h": 42
+   "w": 41,
+   "h": 41
   }
  ]
 }

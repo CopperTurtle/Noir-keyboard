@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "design" / "assets"
@@ -77,17 +77,14 @@ def cloud(w, h, seed, bias):
     return np.clip((t - 0.40) / 0.55, 0, 1) ** 1.6 * 0.85
 
 
-# --- Physical layout of the Noir x Yunzii IF98 Pro (1800 layout, units of 1u) ---
-# Source: top-down IF98 photo (TechPowerUp review, keyboard-1.jpg) and Noir white product photos (Tokopedia).
-# Order = k1..k98 from the vendor defaultkeyfunc.json. k14..k17 (Del/End/PgUp/PgDn) have no physical key:
-# that spot is the nameplate above the numpad (HYPOTHESIS: unpopulated matrix slots; numpad keys carry
-# Del/End/PgUp/PgDn as secondary legends). They are drawn as ghost slots on the nameplate.
-NAMEPLATE = ("k14", "k15", "k16", "k17")
-ARROW_DROP = 0.2  # arrow cluster sits ~0.2u lower than its row
+# --- Physical layout of the user's Noir x Yunzii IF98 Pro (white), units of 1u ---
+# Source: the user's own top-down photo (2026-12-03). 1800 layout, 98 physical keys: Home/End/PgUp/PgDn sit
+# above the numpad (no nameplate on this unit). Order = k1..k98 from the vendor defaultkeyfunc.json.
+ARROW_DROP = 0.1  # arrow cluster sits slightly lower than its row
 
 
 def layout():
-    np_ = 15.25  # numpad starts after a 0.25u gap
+    np_ = 15.25  # numpad / nav block starts after a 0.25u gap
     rows = [
         (0, [(0, 1)] + [(2 + i, 1) for i in range(4)] + [(6.5 + i, 1) for i in range(4)]
          + [(11 + i, 1) for i in range(4)] + [(np_ + i, 1) for i in range(4)]),
@@ -110,22 +107,50 @@ def layout():
     return out
 
 
-LABEL = {"Pg Up": "PGUP", "Pg Dn": "PGDN", "Backspace": "BKSP", "CapsLock": "CAPS",
-         "Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Space": "", "Num": "NUM"}
-LABEL_BY_ID = {"k92": "FN"}  # vendor file says "Win"; the physical key is Fn (photos)
+# Keycap legends as printed on the user's board (photo). (style, main, sub)
+#   alpha: one big glyph top-left | dual: shifted glyph over base glyph | numpad: digit + small sub-legend
+#   mod: word(s) left, mid-height | small: F-row / nav word top-left | center: arrow glyph centred
+def legend(kid, name):
+    n = int(kid[1:])
+    dual = {18: ("~", "`"), 19: ("!", "1"), 20: ("@", "2"), 21: ("#", "3"), 22: ("$", "4"), 23: ("%", "5"),
+            24: ("^", "6"), 25: ("&", "7"), 26: ("*", "8"), 27: ("(", "9"), 28: (")", "0"), 29: ("_", "-"),
+            30: ("+", "="), 47: ("{", "["), 48: ("}", "]"), 49: ("|", "\\"), 64: (":", ";"), 65: ('"', "'"),
+            78: ("<", ","), 79: (">", "."), 80: ("?", "/")}
+    numpad = {50: ("7", "Home"), 51: ("8", "↑"), 52: ("9", "PgUp"), 67: ("4", "←"), 68: ("5", ""), 69: ("6", "→"),
+              83: ("1", "End"), 84: ("2", "↓"), 85: ("3", "PgDn"), 97: ("0", "Ins"), 98: (".", "Del")}
+    mods = {31: "← Backspace", 32: "Num\nLock", 36: "Tab", 54: "Caps Lock", 66: "↵ Enter", 70: "⇧ Shift",
+            81: "⇧ Shift", 86: "Enter", 87: "Control", 88: "Win", 89: "Alt", 91: "Alt", 92: "Fn", 93: "Ctrl"}
+    small = {1: "ESC", 14: "Home", 15: "End", 16: "PgUp", 17: "PgDn", 33: "Print", 34: "×", 35: "−", 53: "+"}
+    center = {82: "↑", 94: "←", 95: "↓", 96: "→", 90: ""}
+    if n in dual:
+        return ("dual",) + dual[n]
+    if n in numpad:
+        return ("numpad",) + numpad[n]
+    if n in mods:
+        return ("mod", mods[n], "")
+    if n in small:
+        return ("small", small[n], "")
+    if 2 <= n <= 13:
+        return ("small", name, "")
+    if n in center:
+        return ("center", center[n], "")
+    return ("alpha", name, "")
 
-# White colourway, mapped onto the palette (approximate, from product photos).
-ACCENT = {"k1", "k66", "k82", "k86", "k90", "k94", "k95", "k96"}  # dark caps: Esc, Enter, arrows, KP Enter, Space
-MODS = {"k18", "k31", "k32", "k33", "k34", "k35", "k36", "k49", "k53", "k54", "k70", "k81", "k87", "k88", "k89",
-        "k91", "k92", "k93"}  # light-grey caps
-CASE_PAD = 14  # px of white case around the keys
+
+# Keycap colours of the white unit (photo). Device-render colours, not UI tokens.
+CAP_CREAM, CAP_GREY, CAP_DARK = "#EEEAD9", "#C9CAC3", "#3A3E41"
+CASE, CASE_EDGE, LEGEND_DARK = "#F3F1E7", "#D8D5C7", "#16191C"
+DARK = {"k1", "k66", "k82", "k86", "k90", "k94", "k95", "k96"}  # Esc, Enter, arrows, KP Enter, Space
+GREY = {"k6", "k7", "k8", "k9", "k14", "k15", "k16", "k17", "k31", "k32", "k33", "k34", "k35", "k36", "k53",
+        "k54", "k70", "k81", "k87", "k88", "k89", "k91", "k92", "k93"}  # F5-F8, nav, numpad ops, modifiers
+CASE_PAD = 14  # px of case around the keys
 
 
 def cap_colour(kid):
-    return SLATE if kid in ACCENT else SILVER if kid in MODS else BONE
+    return CAP_DARK if kid in DARK else CAP_GREY if kid in GREY else CAP_CREAM
 
 
-def keys(u=46, gap=4):
+def keys(u=46, gap=5):
     data = json.loads(KEYFILE.read_text(encoding="utf-8"))["keyboard"]
     ids = sorted((k for k in data if re.fullmatch(r"k\d+", k)), key=lambda k: int(k[1:]))
     geo = layout()
@@ -133,8 +158,7 @@ def keys(u=46, gap=4):
     res = []
     for kid, (x, y, w, h) in zip(ids, geo):
         name = data[kid]["name"]
-        res.append({"id": kid, "name": name, "label": LABEL_BY_ID.get(kid, LABEL.get(name, name.upper())),
-                    "physical": kid not in NAMEPLATE, "cap": cap_colour(kid),
+        res.append({"id": kid, "name": name, "legend": legend(kid, name), "cap": cap_colour(kid),
                     "x": round(CASE_PAD + x * u + gap / 2), "y": round(CASE_PAD + y * u + gap / 2),
                     "w": round(w * u - gap), "h": round(h * u - gap)})
     return res
@@ -144,54 +168,55 @@ def board_size(ks):
     return (max(k["x"] + k["w"] for k in ks) + CASE_PAD + 2, max(k["y"] + k["h"] for k in ks) + CASE_PAD + 2)
 
 
-def keyboard(ks, dot, selected=None, drift=(), pitch=6, top=17):
-    """Top-down white IF98 Pro: paper case, bone/silver/slate caps, nameplate over the numpad.
-    Each physical key carries a dot matrix below its label; dot(key, cx, cy) -> (colour, radius) or None."""
+def face(k):
+    """Keycap top face (cherry-style: inset, shifted up)."""
+    return k["x"] + 3, k["y"] + 2, k["x"] + k["w"] - 3, k["y"] + k["h"] - 6
+
+
+def keyboard(ks, led=None, selected=None, drift=(), pitch=3):
+    """Top-down white IF98 Pro. Keycaps are not shine-through, so the LED of each key shows as a
+    halftone glow on the white plate around the cap and a tint on the cap skirt. led(key) -> (r, g, b) or None."""
     w, h = board_size(ks)
     img = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     S = lambda *v: [x * SS for x in v]
-    d.rounded_rectangle(S(1, 1, w - 1, h - 1), radius=12 * SS, fill=rgb(PAPER), outline=rgb(SILVER), width=SS)
-    plate = [k for k in ks if not k["physical"]]
-    px0, py0 = min(k["x"] for k in plate), min(k["y"] for k in plate)
-    px1, py1 = max(k["x"] + k["w"] for k in plate), max(k["y"] + k["h"] for k in plate)
-    d.rounded_rectangle(S(px0, py0, px1, py1), radius=3 * SS, fill=rgb(INK))
-    neb = halftone(cloud(px1 - px0, py1 - py0, 5, lambda y: 0.05 * y), pitch=5)  # tiny halftone sky on the plate
-    img.alpha_composite(neb.resize(((px1 - px0) * SS, (py1 - py0) * SS)), (px0 * SS, py0 * SS))
-    for k in plate:
-        if k["id"] in drift:  # ghost slot outline: drifted entry with no physical key
-            d.rounded_rectangle(S(k["x"] + 3, k["y"] + 3, k["x"] + k["w"] - 3, k["y"] + k["h"] - 3),
-                                radius=2 * SS, outline=rgb(BONE), width=SS)
+    d.rounded_rectangle(S(1, 1, w - 1, h - 1), radius=12 * SS, fill=rgb(CASE), outline=rgb(CASE_EDGE), width=SS)
+    if led:
+        # glow: each key's colour, a bit larger than the cap and pushed down (south-facing LEDs), blurred
+        col = Image.new("RGB", (w, h), (0, 0, 0))
+        msk = Image.new("L", (w, h), 0)
+        dc, dm = ImageDraw.Draw(col), ImageDraw.Draw(msk)
+        for k in ks:
+            box = [k["x"] - 2, k["y"], k["x"] + k["w"] + 2, k["y"] + k["h"] + 3]
+            dc.rounded_rectangle(box, radius=5, fill=led(k))
+            dm.rounded_rectangle(box, radius=5, fill=255)
+        col = col.filter(ImageFilter.GaussianBlur(2))
+        msk = np.asarray(msk.filter(ImageFilter.GaussianBlur(1.6)), np.float32) / 255
+        cola = np.asarray(col, np.float32)
+        for cy in range(1, h, pitch):
+            for cx in range(1, w, pitch):
+                a = float(msk[cy, cx])
+                if a < 0.18:
+                    continue
+                c = tuple(int(min(255, v / max(a, 0.35))) for v in cola[cy, cx])
+                r = 0.3 + 1.0 * a ** 1.2
+                d.ellipse(S(cx - r, cy - r, cx + r, cy + r), fill=c)
     for k in ks:
-        if not k["physical"]:
-            continue
         x0, y0, x1, y1 = k["x"], k["y"], k["x"] + k["w"], k["y"] + k["h"]
         sel = k["id"] == selected
-        if sel:  # selection ring in the gap, then an inverted cap
-            d.rounded_rectangle(S(x0 - 2, y0 - 2, x1 + 2, y1 + 2), radius=4 * SS, fill=rgb(INK))
-        cap = INK if sel else k["cap"]
-        d.rounded_rectangle(S(x0, y0, x1, y1), radius=3 * SS, fill=rgb(cap))
-        d.rounded_rectangle(S(x0 + 2, y0 + 1, x1 - 2, y1 - 4), radius=2 * SS,
-                            fill=lerp(rgb(cap), rgb(PAPER), 0.25))  # keycap top face
-        if k["id"] in drift:
-            d.polygon([(x1 * SS - 11 * SS, y0 * SS), (x1 * SS, y0 * SS), (x1 * SS, y0 * SS + 11 * SS)],
-                      fill=rgb(PAPER if sel or cap == SLATE else INK))
-        cols = max(1, (k["w"] - 8) // pitch)
-        rws = max(1, (k["h"] - top - 6) // pitch)
-        ox = x0 + (k["w"] - cols * pitch) / 2 + pitch / 2
-        oy = y0 + top + (k["h"] - top - 6 - rws * pitch) / 2 + pitch / 2
-        for j in range(rws):
-            for i in range(cols):
-                cx, cy = ox + i * pitch, oy + j * pitch
-                res = dot(k, cx, cy)
-                if not res:
-                    continue
-                col, r = res
-                if sel:
-                    col = rgb(PAPER)
-                # dark rim keeps light LED colours readable on light caps
-                d.ellipse(S(cx - r - 0.6, cy - r - 0.6, cx + r + 0.6, cy + r + 0.6), fill=lerp(col, (0, 0, 0), 0.45))
-                d.ellipse(S(cx - r, cy - r, cx + r, cy + r), fill=col)
+        cap = rgb(INK) if sel else rgb(k["cap"])
+        if sel:  # ring in the gap: selection reads even on dark caps
+            d.rounded_rectangle(S(x0 - 3, y0 - 3, x1 + 3, y1 + 3), radius=6 * SS, outline=rgb(INK), width=2 * SS)
+        skirt = lerp(cap, (0, 0, 0), 0.12)
+        if led and not sel:
+            skirt = lerp(skirt, led(k), 0.22)  # light leaking at the cap skirt
+        d.rounded_rectangle(S(x0, y0, x1, y1), radius=4 * SS, fill=skirt)
+        fx0, fy0, fx1, fy1 = face(k)
+        d.rounded_rectangle(S(fx0, fy0, fx1, fy1), radius=3 * SS, fill=lerp(cap, (255, 255, 255), 0.08))
+        if k["id"] in drift:  # corner tag = entry differs from default
+            tag = rgb(PAPER) if sel or k["cap"] == CAP_DARK else rgb(INK)
+            d.polygon([(x1 * SS - 10 * SS, y0 * SS), (x1 * SS - 2 * SS, y0 * SS), (x1 * SS, y0 * SS + 2 * SS),
+                       (x1 * SS, y0 * SS + 10 * SS)], fill=tag)
     return img.resize((w, h), Image.LANCZOS)
 
 
@@ -236,11 +261,40 @@ def slider(value, cells=40, pitch=10, h=12):
 
 
 def labels_svg(ks, w, h, path, selected=None):
-    """Key labels as SVG <text> so FigCraft imports them as editable text layers."""
-    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    rows = [f'<text x="{k["x"] + 5}" y="{k["y"] + 12}" font-family="Cascadia Mono" font-size="9" '
-            f'fill="{PAPER if k["id"] == selected or k["cap"] == SLATE else INK}">{esc(k["label"])}</text>'
-            for k in ks if k["label"] and k["physical"]]
+    """Keycap legends as SVG <text> (Segoe UI) so FigCraft imports them as editable text layers."""
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    rows = []
+
+    def t(x, y, s, size, weight, fill, anchor="start"):
+        rows.append(f'<text x="{x:.1f}" y="{y:.1f}" font-family="Segoe UI" font-size="{size}" font-weight="{weight}" '
+                    f'fill="{fill}" text-anchor="{anchor}">{esc(s)}</text>')
+
+    for k in ks:
+        style, main, sub = k["legend"]
+        if not main:
+            continue
+        fill = PAPER if k["id"] == selected or k["cap"] == CAP_DARK else LEGEND_DARK
+        fx0, fy0, fx1, fy1 = face(k)
+        if style == "alpha":
+            t(fx0 + 4, fy0 + 14, main, 13, 700, fill)
+        elif style == "dual":
+            t(fx0 + 4, fy0 + 11, main, 10, 600, fill)
+            t(fx0 + 4, fy0 + 24, sub, 10, 600, fill)
+        elif style == "numpad":
+            t(fx0 + 4, fy0 + 14, main, 13, 700, fill)
+            if sub:
+                t(fx0 + 4, fy1 - 3, sub, 7.5, 600, fill)
+        elif style == "mod":
+            if k["h"] > 60:  # tall keypad Enter: legend near the bottom
+                t(fx1 - 4, fy1 - 8, main, 8.5, 600, fill, "end")
+            else:
+                lines = main.split("\n")
+                for i, line in enumerate(lines):
+                    t(fx0 + 4, (fy0 + fy1) / 2 + 3 + (i - (len(lines) - 1) / 2) * 10, line, 8.5, 600, fill)
+        elif style == "small":
+            t(fx0 + 4, fy0 + 11, main, 8.5, 600, fill)
+        else:  # centre
+            t((fx0 + fx1) / 2, (fy0 + fy1) / 2 + 5, main, 13, 700, fill, "middle")
     head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
     path.write_text("\n".join([head, *rows, "</svg>", ""]), encoding="utf-8")
 
@@ -252,21 +306,16 @@ def main():
     KW, KH = board_size(ks)
     (OUT / "keys.json").write_text(json.dumps({"unit": U, "width": KW, "height": KH, "keys": ks}, indent=1))
 
-    def led(k, cx, cy):  # rainbow wave: hue by x, dot size = wave brightness
-        hue = (cx / KW * 0.85 + cy / KH * 0.08) % 1.0
-        b = 0.5 + 0.5 * math.sin(cx / KW * math.pi * 3 - cy / KH * 1.5)
-        return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(hue, 0.85, 1.0)), 0.9 + 1.4 * b
+    def led(k):  # rainbow across the board like the user's photo: blue (left) -> green -> yellow -> red (right)
+        hue = 0.6 * (1 - (k["x"] + k["w"] / 2) / KW)
+        return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(hue, 0.85, 1.0))
 
     keyboard(ks, led).save(OUT / "lighting-keyboard.png")
 
-    drift = {"k14", "k15", "k33"}  # level1.json remaps (docs/findings-log.md)
-
-    def mono(k, cx, cy):
-        return (rgb(SAGE), 1.0)
-
-    keyboard(ks, mono, selected="k33", drift=drift).save(OUT / "keymap-keyboard.png")
+    drift = {"k14", "k15", "k33"}  # level1.json differs from default (docs/findings-log.md)
+    keyboard(ks, selected="k15", drift=drift).save(OUT / "keymap-keyboard.png")
     labels_svg(ks, KW, KH, OUT / "labels-lighting.svg")
-    labels_svg(ks, KW, KH, OUT / "labels-keymap.svg", selected="k33")
+    labels_svg(ks, KW, KH, OUT / "labels-keymap.svg", selected="k15")
 
     for name in ["STATIC", "BREATHE", "WAVE", "RIPPLE", "REACTIVE", "SPECTRUM", "STARFIELD", "RAIN", "CUSTOM"]:
         effect(name).save(OUT / f"fx-{name.lower()}.png")

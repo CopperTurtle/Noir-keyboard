@@ -12,3 +12,6 @@ UI1/
 
 # Rust build output
 target/
+
+# Raw USB captures can contain typed keys; commit only filtered exports (captures/*.txt)
+captures/*.pcap

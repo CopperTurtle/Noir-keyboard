@@ -3,3 +3,9 @@ backups/vendor-profiles-*/
 graphify-out/
 __pycache__/
 .venv/
+
+# Vendor binaries and art: never commit (CLAUDE.md ground rule)
+*.exe
+*.dll
+*.ico
+UI1/

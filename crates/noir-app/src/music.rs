@@ -8,7 +8,7 @@
 //! audio frames like the vendor app.
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -22,6 +22,8 @@ pub struct Music {
     bands: Arc<Mutex<[f32; BANDS]>>,
     /// true = send the spectrum, false = raw audio like the vendor.
     pub spectrum: Arc<AtomicBool>,
+    /// SPEED slider 0..5: how fast the bars rise and fall.
+    pub speed: Arc<AtomicU8>,
     /// Last audio or USB error, empty when fine.
     pub error: Arc<Mutex<String>>,
 }
@@ -49,8 +51,10 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
         streaming: Arc::default(),
         bands: Arc::default(),
         spectrum: Arc::new(AtomicBool::new(true)),
+        speed: Arc::new(AtomicU8::new(2)),
         error: Arc::default(),
     };
+    let speed = m.speed.clone();
     let (stop, streaming, error, bands_out, spectrum) = (
         m.stop.clone(),
         m.streaming.clone(),
@@ -147,9 +151,17 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
                 .unwrap_or_default();
             let raw = spectrum_bands(&samples, rate);
             gain = (gain * 0.995).max(raw.iter().copied().fold(1e-3, f32::max));
+            // Smooth rise and slower fall, so bars bounce on beats instead of blinking.
+            // SPEED 0: rise 0.25, fall 0.95 per tick; SPEED 5: rise 0.85, fall 0.80.
+            let sp = speed.load(Ordering::Relaxed).min(5) as f32;
+            let (rise, fall) = (0.25 + sp * 0.12, 0.95 - sp * 0.03);
             for (s, r) in shown.iter_mut().zip(raw) {
-                // Instant rise, slow fall: bars bounce on beats instead of flickering.
-                *s = (r / gain).powf(0.7).max(*s * 0.8);
+                let v = (r / gain).powf(0.7);
+                *s = if v > *s {
+                    *s + (v - *s) * rise
+                } else {
+                    (*s * fall).max(v)
+                };
             }
             if let Ok(mut b) = bands_out.lock() {
                 *b = shown;

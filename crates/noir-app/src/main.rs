@@ -609,7 +609,11 @@ impl App {
                 ui.selectable_value(&mut sp, true, mono_text("SPECTRUM"));
                 ui.selectable_value(&mut sp, false, mono_text("RAW (VENDOR)"));
                 m.spectrum.store(sp, Ordering::Relaxed);
-                label(ui, "LISTENS TO PC AUDIO OUTPUT, NOT THE MIC");
+                m.speed.store(l.params.speed, Ordering::Relaxed);
+                label(
+                    ui,
+                    "PC AUDIO OUTPUT, NOT THE MIC · SPEED = SMOOTHNESS (LIVE)",
+                );
             });
             color_row(ui, &mut l.params, "kb");
         } else if l.effect.uses_color() {

@@ -80,3 +80,10 @@ Not yet known: a hotkey for effect speed or colour, and the hardware factory-res
 - Right Fn + right Alt cycles 6 modes including off, the same set as the vendor app
   (`Profiles/loglight.json` no1..no6: Off, Always on, Neon, Breathe, Ambilight, Marquee).
 - Animations can run top to bottom or bottom to top.
+
+## Vendor app without admin (2026-12-04)
+
+- The vendor exe manifest says `requireAdministrator`. An elevated app blocks UI automation (UIPI).
+- Set per user, no admin needed: `HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers`,
+  value = full exe path, data `RunAsInvoker`. Delete the value to undo.
+- Without admin the app cannot write `Program Files (x86)\...\Profiles`; HID writes still work.

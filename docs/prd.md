@@ -84,8 +84,7 @@ Updated: 2026-12-04.
   - The vendor app has no direction control for Rotate or the light bar, so `location` is still unknown.
 - **Next task:**
   1. User check: gradient result (photo), then the app's Apply with a light bar mode.
-  2. P5 streaming test: in Custom mode, does a frame alone (no begin/commit) update LEDs? New write shape: needs the user's OK first.
-  3. Commit `08` and flash: unplug/replug after an apply, does it persist?
+  2. P5: a bare frame is ignored; frame + commit works but commit is stored (survives power off), so no per-frame streaming. Capture vendor Musical mode (16) with audio playing to find a real-time packet that does not save.
 - **Open questions:** direction (`location`) encoding; light bar rainbow (Marquee sent flag 8 + FF00FF from the vendor UI).
 
 ## 7. Risks

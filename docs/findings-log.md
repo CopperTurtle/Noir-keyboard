@@ -271,3 +271,6 @@ How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
 - User saw the keys end blue. So in Custom mode the vendor's tail (frame + commit) is enough; begin and table are not needed per frame.
 - Still open: does commit `08` write flash (replug test)?
 - Replug (USB out 3 s, back in): keys still blue. The setting survives an unplug. HYPOTHESIS: commit saves to flash, or the keyboard's battery keeps RAM alive while unplugged. Check with the power switch off/on.
+- Power switch off 5 s, USB out, then on: keys still blue. CONFIRMED enough to act on: an apply (commit `08`) is stored in non-volatile memory.
+- Decision: no streaming with a commit per frame. Flash endurance is often 10k-100k cycles; 2 fps would use that up in hours. Noir effects stay preview-only.
+- Lead: vendor Musical mode (16) updates LEDs from audio in real time (handler `0x40F` -> `0x473390`). Capture it while audio plays to find a non-saving real-time packet.

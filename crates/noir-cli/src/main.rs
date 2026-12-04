@@ -7,7 +7,7 @@
 //! - `noir stream-test [--apply]`: gradient apply (Custom mode), then green and blue frame + commit,
 //!   3 s apart (does a bare frame update the LEDs? docs/prd.md P5).
 //! - `noir music-probe [--apply]`: with the keyboard already in Musical mode, sends fixed band
-//!   patterns for 4 s each (to learn how the firmware draws them). Only the Musical audio packet.
+//!   patterns for 8 s each (to learn how the firmware draws them). Only the Musical audio packet.
 //! - `noir profile <lightCus.json> [--apply]`: Custom mode from a vendor per-key profile.
 //! - `noir replay <capture.txt> [--apply]`: resend a captured vendor apply byte for byte.
 //!
@@ -131,7 +131,7 @@ fn music_levels(levels: [f32; 16]) -> noir_protocol::Transaction {
 /// Fixed patterns, 4 s each, so the user can say what the firmware draws for each.
 fn music_probe(apply: bool) -> ExitCode {
     let ramp: [f32; 16] = std::array::from_fn(|i| i as f32 / 15.0);
-    let phases: [(&str, [f32; 16]); 6] = [
+    let phases: [(&str, [f32; 16]); 7] = [
         ("1 silence (all 0)", [0.0; 16]),
         ("2 all full (1.0)", [1.0; 16]),
         ("3 all half (0.5)", [0.5; 16]),
@@ -144,6 +144,7 @@ fn music_probe(apply: bool) -> ExitCode {
             std::array::from_fn(|i| if i >= 12 { 1.0 } else { 0.0 }),
         ),
         ("6 ramp 0 -> 1", ramp),
+        ("7 silence again", [0.0; 16]),
     ];
     for (n, l) in &phases {
         println!("{n}");
@@ -153,7 +154,7 @@ fn music_probe(apply: bool) -> ExitCode {
         println!("DRY RUN, nothing sent. Add --apply to send.");
         return ExitCode::SUCCESS;
     }
-    print!("Keyboard must be in Musical mode. Sends 6 patterns, 4 s each. Type YES to send: ");
+    print!("Keyboard must be in Musical mode. Sends 7 patterns, 8 s each. Type YES to send: ");
     let _ = std::io::Write::flush(&mut std::io::stdout());
     let mut answer = String::new();
     if std::io::stdin().read_line(&mut answer).is_err() || answer.trim() != "YES" {
@@ -174,7 +175,7 @@ fn music_probe(apply: bool) -> ExitCode {
         println!("{n}");
         let t = music_levels(*l);
         let start = std::time::Instant::now();
-        while start.elapsed() < std::time::Duration::from_secs(4) {
+        while start.elapsed() < std::time::Duration::from_secs(8) {
             if let Err(e) = noir_device::send_unpaced(&dev, &t) {
                 eprintln!("error: {e}");
                 return ExitCode::FAILURE;

@@ -1,5 +1,5 @@
 //! Musical mode: listens to the PC's audio output (WASAPI loopback, not the microphone) and, while
-//! `streaming` is on, sends the vendor's Musical audio packet every 128 ms
+//! `streaming` is on, sends the vendor's Musical audio packet every 64 ms
 //! (`noir_protocol::music_packet`). Runs on its own thread, so silence or a missing audio device
 //! never blocks the UI (the vendor app hangs there: docs/findings-log.md).
 
@@ -99,8 +99,10 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
             }
         };
         let api = hidapi::HidApi::new().ok();
+        let mut dev: Option<hidapi::HidDevice> = None;
         while !stop.load(Ordering::Relaxed) {
-            std::thread::sleep(Duration::from_millis(128));
+            // Twice the vendor's rate (128 ms) for less lag; the packet is tiny and not saved.
+            std::thread::sleep(Duration::from_millis(64));
             let (mut audio, at) = latest
                 .lock()
                 .map(|g| *g)
@@ -111,6 +113,7 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
                 level.store(0f32.to_bits(), Ordering::Relaxed);
             }
             if !streaming.load(Ordering::Relaxed) {
+                dev = None; // release, so applies open it freely
                 continue;
             }
             let Some(api) = &api else {
@@ -118,9 +121,19 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
                 continue;
             };
             let _g = usb.lock();
-            match noir_device::send_unlogged(api, &noir_protocol::music_packet(&audio)) {
+            if dev.is_none() {
+                dev = noir_device::open_config(api).ok();
+            }
+            let r = match &dev {
+                Some(d) => noir_device::send_unpaced(d, &noir_protocol::music_packet(&audio)),
+                None => Err(noir_device::SendError::NoDevice),
+            };
+            match r {
                 Ok(()) => set_err(String::new()),
-                Err(e) => set_err(format!("USB: {e}")),
+                Err(e) => {
+                    dev = None; // unplugged: reopen next time
+                    set_err(format!("USB: {e}"));
+                }
             }
         }
     });

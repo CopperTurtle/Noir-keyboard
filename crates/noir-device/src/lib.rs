@@ -119,25 +119,38 @@ pub fn send(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), 
     r
 }
 
-/// Like [`send`] but not logged: for the Musical audio packet, sent every 128 ms (logging it would
-/// grow writes.log by megabytes per hour). Still allowlist-checked.
-pub fn send_unlogged(
-    api: &hidapi::HidApi,
-    t: &noir_protocol::Transaction,
-) -> Result<(), SendError> {
-    if !t.is_allowed() {
-        return Err(SendError::NotAllowed);
-    }
-    send_steps(api, t)
-}
-
-fn send_steps(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), SendError> {
+/// Opens the config interface once, for repeated [`send_unpaced`] calls.
+pub fn open_config(api: &hidapi::HidApi) -> Result<hidapi::HidDevice, SendError> {
     let iface = list(api)
         .into_iter()
         .find(Interface::is_config)
         .ok_or(SendError::NoDevice)?;
     let path = std::ffi::CString::new(iface.path).map_err(|_| SendError::NoDevice)?;
-    let dev = api.open_path(&path)?;
+    Ok(api.open_path(&path)?)
+}
+
+/// Sends on an open device with no pacing and no log: for the Musical audio packet, sent many
+/// times a second (the vendor sends it back to back too). Still allowlist-checked.
+pub fn send_unpaced(
+    dev: &hidapi::HidDevice,
+    t: &noir_protocol::Transaction,
+) -> Result<(), SendError> {
+    if !t.is_allowed() {
+        return Err(SendError::NotAllowed);
+    }
+    for step in &t.0 {
+        match step {
+            noir_protocol::Step::Feature(f) => dev.send_feature_report(f)?,
+            noir_protocol::Step::Output(o) => {
+                dev.write(o)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn send_steps(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), SendError> {
+    let dev = open_config(api)?;
     let ms = |n| std::thread::sleep(std::time::Duration::from_millis(n));
     for step in &t.0 {
         match step {

@@ -76,8 +76,7 @@ Phases that need the device can be prepared offline: write the code, keep it dry
 Updated: 2026-12-04.
 
 - **Phase:** P2 done. P1 has loose ends (effect table byte order, opcodes `0E` / `06`, page 0). P3 is next and needs the keyboard.
-- **Last done:** gated write path. `noir_protocol::ALLOWED` holds only the per-key colour frame. `noir_device::send` is the only write function and checks the allowlist first. `noir color R G B [--apply]` runs as a dry run unless `--apply` is given, then asks for a typed `YES` and logs to `%LOCALAPPDATA%
-oir\writes.log`.
+- **Last done:** gated write path. `noir_protocol::ALLOWED` holds only the per-key colour frame. `noir_device::send` is the only write function and checks the allowlist first. `noir color R G B [--apply]` runs as a dry run unless `--apply` is given, then asks for a typed `YES` and logs to `%LOCALAPPDATA%\noir\writes.log`.
 - **Next task (needs device):** P3 test 1. Plug in over USB, run `noir list`, then `noir color 255 0 0` (dry run). After the user says yes, add `--apply`. Watch the LEDs and log the result in `findings-log.md`.
 - **Next task (offline):** finish P1 loose ends; start the P4 device thread (UI never blocks on I/O).
 - **Blocked:** P3 needs the keyboard plugged in and the user's explicit "yes" for the first write.

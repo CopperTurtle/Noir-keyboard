@@ -250,3 +250,11 @@ Fixes:
 
 How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
 - Recovery (user): ALWAYS ON + SINGLE colour + Apply from the app brought the lights back. Status: CONFIRMED that the flag 7 + RGB record works for AlwaysOn too.
+
+## 2026-12-04 evening: rainbow flag and light bar (CONFIRMED)
+
+- Capture `captures/20261204-lighting-bar.txt`: vendor app driven by the agent (run without admin), 5 applies.
+- Rotate + Chromatogram: record `07 06 02 EA B8 DA` (flag 7, RGB left as stored). Rotate + red: `08 06 02 FF 00 00`. So flag 7 = rainbow, flag 8 = one colour. The earlier "rainbow = flag 8 + RGB 0" made keys black because flag 8 means "this RGB".
+- Light bar: table byte 11 = mode (0 Off, 1 Always on, 2 Neon, 3 Breathe, 4 Ambilight, 5 Marquee). Records at table 240 + (mode-1)*8, same 8-byte layout. Always on red `08 06 02 FF 00 00`, blue `08 06 02 00 00 FF`.
+- The vendor UI has no direction control for Rotate or the light bar.
+- Builder (`noir_protocol::lighting`) reproduces all 5 applies; only stale buffer bytes differ (table byte 19, begin output tail).

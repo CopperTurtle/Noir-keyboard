@@ -7,6 +7,7 @@ use eframe::egui::{
     self, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, Stroke, StrokeKind, Vec2,
 };
 use noir_effects::{BarEffect, Effect, Led, Params, Rgb, Source};
+use std::sync::atomic::Ordering;
 
 mod theme {
     use eframe::egui::Color32;
@@ -64,6 +65,8 @@ struct App {
     /// `--screenshot <png>`: render a few frames, save the window to this file, quit (visual checks).
     screenshot: Option<(String, u32)>,
     light: Lighting,
+    /// Config interface present, refreshed every 2 s by a background thread (R1).
+    connected: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 /// Lighting screen state. Same knobs as the vendor app (type, brightness, speed, direction, colour,
@@ -151,6 +154,7 @@ impl App {
                 busy: Default::default(),
                 status: Default::default(),
             },
+            connected: watch_device(cc.egui_ctx.clone()),
             board,
         }
     }
@@ -207,7 +211,9 @@ impl eframe::App for App {
         egui::Panel::top("title")
             .exact_size(40.0)
             .resizable(false)
-            .show(ui, title_bar);
+            .show(ui, |ui| {
+                title_bar(ui, self.connected.load(Ordering::Relaxed))
+            });
         egui::Panel::left("rail")
             .exact_size(220.0)
             .resizable(false)
@@ -252,7 +258,25 @@ impl eframe::App for App {
     }
 }
 
-fn title_bar(ui: &mut egui::Ui) {
+/// Polls HID enumeration (read-only) so the app notices unplug / replug without a restart.
+fn watch_device(ctx: egui::Context) -> std::sync::Arc<std::sync::atomic::AtomicBool> {
+    let flag = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let f = flag.clone();
+    std::thread::spawn(move || {
+        loop {
+            let now = hidapi::HidApi::new()
+                .map(|api| noir_device::list(&api).iter().any(|i| i.is_config()))
+                .unwrap_or(false);
+            if f.swap(now, Ordering::Relaxed) != now {
+                ctx.request_repaint();
+            }
+            std::thread::sleep(std::time::Duration::from_secs(2));
+        }
+    });
+    flag
+}
+
+fn title_bar(ui: &mut egui::Ui, connected: bool) {
     ui.horizontal_centered(|ui| {
         ui.add_space(8.0);
         ui.label(
@@ -263,11 +287,12 @@ fn title_bar(ui: &mut egui::Ui) {
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_space(12.0);
-            ui.label(
-                egui::RichText::new("● WIRED · 05AC:024F")
-                    .font(mono(11.0))
-                    .color(BONE),
-            );
+            let (text, color) = if connected {
+                ("● WIRED · 05AC:024F", BONE)
+            } else {
+                ("○ NOT CONNECTED · PLUG IN USB", SAGE)
+            };
+            ui.label(egui::RichText::new(text).font(mono(11.0)).color(color));
         });
     });
 }
@@ -609,7 +634,7 @@ impl App {
         let busy = l.busy.load(std::sync::atomic::Ordering::Relaxed);
         ui.horizontal(|ui| {
             let apply = ui.add_enabled(
-                t.is_some() && !busy,
+                t.is_some() && !busy && self.connected.load(Ordering::Relaxed),
                 egui::Button::new(mono_text("APPLY TO KEYBOARD")),
             );
             if let (true, Some(t)) = (apply.clicked(), t.clone()) {

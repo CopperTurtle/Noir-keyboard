@@ -196,3 +196,7 @@ Finding: the UI thread is stuck in a busy-wait for audio. Status: CONFIRMED for 
 - Message `0x40F` is posted at startup when the effect `[0x51F470] == 0x10` (`0x472BF8`). Effect 16 is the music-reactive mode, and `Profiles/light.json` has `"effect": 16`.
 
 Workaround to test (no file edits): play any sound before launching the vendor app, then switch it to a non-music effect.
+
+## 2026-12-04 — Vendor hang workaround applied (PC file only)
+
+The cause is confirmed in code: the startup effect `[0x51F470]` is loaded from `Profiles\light.json` (loader `0x494CD0`, path string `0x4F9D94`). `[0x51F650]` is the light bar, from `Profiles\loglight.json` (`0x4F9D14`). With user approval, `tools/set_vendor_effect.py 1` (run as admin) changed `light.json` `"effect"` from 16 (Musical) to 1 (Always on). Backup: `backups/light.json.20261204-212549.bak`. Nothing was sent to the keyboard.

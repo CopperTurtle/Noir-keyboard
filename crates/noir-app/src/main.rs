@@ -1,6 +1,6 @@
 //! Noir app shell: title bar, rail, Lighting / Keymap / Device screens (docs/design.md).
-//! Read-only: nothing here writes to the keyboard. Lighting is a live preview; Apply stays locked
-//! until the lighting packets are CONFIRMED (docs/prd.md, P3).
+//! Lighting Apply sends a vendor-style apply (CONFIRMED by capture) through noir_device::send on a
+//! worker thread; nothing else here writes to the keyboard.
 #![windows_subsystem = "windows"]
 
 use eframe::egui::{
@@ -78,6 +78,10 @@ struct Lighting {
     brush: Rgb,
     bar: BarEffect,
     bar_params: Params,
+    /// True while a background apply is running.
+    busy: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// Result of the last apply, shown next to the button.
+    status: std::sync::Arc<std::sync::Mutex<String>>,
 }
 
 /// Colour swatches offered next to the picker.
@@ -144,6 +148,8 @@ impl App {
                 brush: [255, 0, 0],
                 bar: BarEffect::Ambilight,
                 bar_params: Params::default(),
+                busy: Default::default(),
+                status: Default::default(),
             },
             board,
         }
@@ -211,7 +217,7 @@ impl eframe::App for App {
             let (title, sub) = match self.screen {
                 Screen::Lighting => (
                     "LIGHTING",
-                    "98 KEYS · PER-KEY PREVIEW · NOTHING IS SENT UNTIL APPLY",
+                    "98 KEYS · LIVE PREVIEW · NOTHING IS SENT UNTIL APPLY",
                 ),
                 Screen::Keymap => (
                     "KEYMAP",
@@ -583,15 +589,82 @@ impl App {
         }
 
         ui.add_space(16.0);
+        let t = self.transaction();
+        let l = &self.light;
+        let busy = l.busy.load(std::sync::atomic::Ordering::Relaxed);
         ui.horizontal(|ui| {
-            ui.add_enabled(false, egui::Button::new(mono_text("APPLY TO KEYBOARD")));
-            label(
-                ui,
-                "LOCKED · LIGHTING PACKETS NOT CONFIRMED YET (docs/prd.md P3). PREVIEW ONLY.",
+            let apply = ui.add_enabled(
+                t.is_some() && !busy,
+                egui::Button::new(mono_text("APPLY TO KEYBOARD")),
             );
+            if let (true, Some(t)) = (apply.clicked(), t.clone()) {
+                send_in_background(t, l.busy.clone(), l.status.clone());
+            }
+            let note = match (&t, busy) {
+                (_, true) => "SENDING…".to_string(),
+                (None, _) => "NOIR EFFECTS NEED STREAMING (NEXT STEP, P5). PREVIEW ONLY.".into(),
+                (Some(_), _) => l.status.lock().map(|s| s.clone()).unwrap_or_default(),
+            };
+            label(ui, &note);
         });
+        label(
+            ui,
+            "SENDS THE SAME APPLY AS THE VENDOR APP (CONFIRMED BY CAPTURE). DIRECTION AND THE LIGHT BAR ARE PREVIEW ONLY FOR NOW.",
+        );
         ui.add_space(16.0);
     }
+
+    /// The vendor-style apply for the current settings; `None` for Noir effects (not streamable yet).
+    fn transaction(&self) -> Option<noir_protocol::Transaction> {
+        let l = &self.light;
+        match l.effect.source() {
+            Source::Vendor { index } if index == noir_protocol::MODE_CUSTOM => {
+                // Board order differs from the vendor's k1..k98 order: map by key id.
+                let mut rgb = [[0u8; 3]; noir_protocol::KEYS];
+                for (k, c) in self.board.keys.iter().zip(&l.custom) {
+                    let n: usize = k.id.trim_start_matches('k').parse().ok()?;
+                    *rgb.get_mut(n.checked_sub(1)?)? = *c;
+                }
+                Some(noir_protocol::custom_colors(&rgb))
+            }
+            Source::Vendor { index } => {
+                let p = &l.params;
+                // flag 7 = own RGB colour; 8 = palette entry, rgb 0 = rainbow (as Neon in light.json).
+                // HYPOTHESIS for the rainbow case: not captured yet.
+                let (flag, rgb) = p.color.map_or((8, [0, 0, 0]), |c| (7, c));
+                let record = noir_protocol::Record {
+                    flag,
+                    brightness: p.brightness,
+                    speed: p.speed,
+                    rgb,
+                };
+                Some(noir_protocol::vendor_effect(index, Some(record)))
+            }
+            Source::Noir => None,
+        }
+    }
+}
+
+/// Sends on a worker thread so the UI never blocks on USB (each apply takes about 0.8 s).
+fn send_in_background(
+    t: noir_protocol::Transaction,
+    busy: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    status: std::sync::Arc<std::sync::Mutex<String>>,
+) {
+    busy.store(true, std::sync::atomic::Ordering::Relaxed);
+    std::thread::spawn(move || {
+        let r = hidapi::HidApi::new()
+            .map_err(noir_device::SendError::Hid)
+            .and_then(|api| noir_device::send(&api, &t));
+        let msg = match r {
+            Ok(()) => "APPLIED".to_string(),
+            Err(e) => format!("NOT SENT: {e}").to_uppercase(),
+        };
+        if let Ok(mut s) = status.lock() {
+            *s = msg;
+        }
+        busy.store(false, std::sync::atomic::Ordering::Relaxed);
+    });
 }
 
 fn mono_text(s: &str) -> egui::RichText {

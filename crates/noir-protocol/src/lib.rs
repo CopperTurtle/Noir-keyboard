@@ -320,6 +320,20 @@ pub fn static_color(rgb: [u8; 3], brightness: u8, speed: u8) -> Transaction {
     apply(1, t, None)
 }
 
+/// Any built-in effect: `mode` 0 (Off) … 16 (Musical), with its record replaced when given.
+/// Custom (17) needs a frame: use [`custom_colors`].
+pub fn vendor_effect(mode: u8, record: Option<Record>) -> Transaction {
+    assert!(
+        mode < MODE_CUSTOM,
+        "mode {mode}: use custom_colors for Custom"
+    );
+    let mut t = template_table();
+    if let (1..=16, Some(r)) = (mode, record) {
+        set_record(&mut t, mode, r);
+    }
+    apply(mode, t, None)
+}
+
 /// Custom mode with one colour per key (`rgb[i]` = key `k(i+1)`).
 pub fn custom_colors(rgb: &[[u8; 3]; KEYS]) -> Transaction {
     apply(MODE_CUSTOM, template_table(), Some(&custom_frame(rgb)))
@@ -420,6 +434,24 @@ mod tests {
         assert!(!keymap.is_allowed());
         let frame_alone = Transaction(vec![Step::Feature(CUSTOM_FRAME_HEADER)]);
         assert!(!frame_alone.is_allowed());
+    }
+
+    #[test]
+    fn vendor_effect_selects_mode_and_its_record() {
+        let r = Record {
+            flag: 8,
+            brightness: 3,
+            speed: 5,
+            rgb: [0, 0, 0],
+        };
+        let t = vendor_effect(2, Some(r)); // Breathe
+        assert!(t.is_allowed());
+        let Step::Output(first) = &t.0[3] else {
+            panic!()
+        };
+        assert_eq!((first[1 + 2], first[1 + 3]), (0, 2));
+        assert_eq!(first[1 + 56..1 + 62], [8, 3, 5, 0, 0, 0]); // record 2 at 48 + 8
+        assert_eq!(vendor_effect(0, Some(r)), apply(0, template_table(), None)); // Off: no record
     }
 
     #[test]

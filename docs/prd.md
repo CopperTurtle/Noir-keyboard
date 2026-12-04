@@ -60,7 +60,7 @@ Each phase has an exit criterion. A phase is done only when its exit criterion i
 | **P0 Foundation** | Device ID, Rust workspace, `noir list`, app shell, visual design | yes (ID only) | `05AC:024F` / `MI_02` CONFIRMED; app shell runs | **done** 2026-12-03 |
 | **P1 Protocol discovery (static)** | Decode the vendor app's packets from `Driver.exe`, since the app hangs and cannot be captured | no | `protocol.md` has a HYPOTHESIS entry for per-key colour, effect table, and every opcode the app sends, with never-send list | **in progress**: per-key frame done; effect table partly; opcodes `0E`, `06`, page 0 unknown |
 | **P2 Safety tooling** | One gated write path (R2): allowlist in `noir-protocol`, `send` in `noir-device`, dry run / `--apply` / typed confirm in `noir-cli`, hex log | no | Unit tests prove non-allowlisted packets cannot be sent; dry run prints exact bytes | **done** 2026-12-04 |
-| **P3 First confirmed write** | One user-approved test: all keys one colour via the per-key frame. Then static colour, brightness, effect select | **yes** | At least one lighting packet CONFIRMED in `protocol.md`; recovery noted (Fn combo or vendor reset) | blocked on device |
+| **P3 First confirmed write** | One user-approved test: all keys one colour via the per-key frame. Then static colour, brightness, effect select | **yes** | At least one lighting packet CONFIRMED in `protocol.md`; recovery noted (Fn combo or vendor reset) | **done** 2026-12-04 (tests 2 and 3) |
 | **P4 Lighting in the app** | Lighting screen sends colour / effect / per-key edits through the P2 path; device thread; reconnect (R1, R3-R5) | yes for test | Change colour from the GUI; unplug and replug without crash | **preview done** 2026-12-04: Lighting screen has all vendor controls (18 effects, brightness 0-6, speed 0-5, direction, rainbow / single colour, per-key paint, light bar 6 modes), animated preview; Apply locked until P3 |
 | **P5 Custom effects** | `noir-effects`: `frame(t) -> [Rgb; 98]`, streaming with throttle (R6) | yes for test | 3 new effects run 30 min without a stall | **engine done** 2026-12-04 (`noir-effects`: Aurora, Plasma, Fire, Matrix rain, Ocean, Heartbeat, Comet, preview only); streaming waits for P3 |
 | **P6 Keymap, safe side** | Host-side remap (R7). Static analysis of keymap read; read-only dump + backup (R8) | partly | Host remap works and turns off on exit; full keymap backup file exists | not started |
@@ -75,16 +75,17 @@ Phases that need the device can be prepared offline: write the code, keep it dry
 
 Updated: 2026-12-04.
 
-- **Phase:** P3. The full lighting apply is CONFIRMED by two vendor captures (static red, Custom with Esc).
+- **Phase:** P3 done (lighting writes CONFIRMED). P4 started.
 - **Last done:**
-  - `noir-protocol` builds the vendor transaction (`static_color`, `custom_colors`, `apply`) and rebuilds both captures byte for byte in tests.
-  - Allowlist = `Transaction::is_allowed` (exact apply shape).
-  - CLI: `noir replay|static|color|profile … [--apply]`.
-- **Next task (device):**
-  1. Test 2 DONE: replay of static-red turned all keys red. Our send path is CONFIRMED.
-  2. Test 3: `noir color 0 0 255 --apply`. Expect all keys blue, which proves the per-key positions beyond Esc.
-- **Then:** unlock Apply in the app (P4) and stream Noir effects (P5).
-- **Open questions:** does commit `08` save to flash (survive a replug)? What are the fixed table bytes?
+  - Test 2: replaying the static-red capture turned all keys red.
+  - Test 3: builder-made Custom all-blue turned all keys blue.
+  - The app's Apply is unlocked for vendor effects 0-16 (`vendor_effect`) and Custom (`custom_colors`). It sends on a worker thread through the allowlisted path.
+- **Next task:**
+  1. User check: Apply from the app (Breathe, a single colour, Custom paint) and look at the keyboard.
+  2. The rainbow flag (8 + rgb 0) is a HYPOTHESIS; capture a vendor "Chromatogram" apply to confirm it.
+  3. Light bar records and direction (`location`): capture one change each.
+  4. Streaming test for Noir effects (P5): while in Custom mode, does the per-key frame alone (no begin/commit) update the LEDs? That would avoid a commit (possible flash write) per frame.
+- **Open questions:** does commit `08` save to flash? A per-column gradient test to prove each key's position.
 
 ## 7. Risks
 

@@ -17,3 +17,4 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 hidapi.workspace = true
 noir-device.workspace = true
 noir-effects.workspace = true
+noir-protocol.workspace = true

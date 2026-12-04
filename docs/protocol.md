@@ -2,7 +2,7 @@
 
 Source of truth for packet formats. Every entry is marked `CONFIRMED` (reproduced on the device) or `HYPOTHESIS` (inferred only).
 
-**Status 2026-12-04: nothing is CONFIRMED yet.** Everything below comes from static analysis of the vendor `Driver.exe` 1.0.0.2 (SHA-256 `3511fdac…66be13`), because the vendor app hangs before it sends anything (findings-log, 2026-12-03). No packet here may be sent to the keyboard until a USB capture or a deliberate, user-approved single test confirms it.
+**Status 2026-12-04: the apply transaction and the effect table record are CONFIRMED by a USB capture (`captures/20261204-static-red.txt`). The per-key frame is still HYPOTHESIS.** Everything below comes from static analysis of the vendor `Driver.exe` 1.0.0.2 (SHA-256 `3511fdac…66be13`), because the vendor app hangs before it sends anything (findings-log, 2026-12-03). No packet here may be sent to the keyboard until a USB capture or a deliberate, user-approved single test confirms it.
 
 ## Transport (CONFIRMED)
 
@@ -33,7 +33,7 @@ The vendor app always does the same thing:
 
 Keymap writes are the highest-risk area (CLAUDE.md). The keymap and `08` senders are documented here only so they are never sent by accident.
 
-## Apply transaction (HYPOTHESIS, strong)
+## Apply transaction (CONFIRMED, capture 2026-12-04)
 
 The vendor app sends lighting only as one transaction, `0x483CF0`:
 
@@ -42,7 +42,19 @@ The vendor app sends lighting only as one transaction, `0x483CF0`:
 3. Per-key frame, only when mode = `0x11` (17, custom)
 4. `08` header, no reports (commit?)
 
-P3 test 1 (2026-12-04) sent step 3 alone and the keyboard showed no change, which fits this model.
+Captured (vendor app: AlwaysOn, red, Apply), host-to-device only:
+
+| # | Transfer | Data (no report ID on the wire) |
+|---|----------|----------------------------------|
+| 1 | SET_REPORT feature | `0e 00 00 00 00 00 08 00` |
+| 2 | interrupt OUT, ep `0x04` | `b5 02 01 00 b5 08 08 08` + 56 × `00` |
+| 3 | SET_REPORT feature | `01 00 00 00 40 00 00 14` |
+| 4-9 | 6 × interrupt OUT | effect table (below) |
+| 10 | SET_REPORT feature | `08 00 00 00 00 00 08 00` |
+
+About 60 ms passes between transfers. No per-key frame is sent when the mode is not Custom. After step 2 the keyboard answered on interface 1 (`0x82`: `08 00…`, `02 00 00`, `01 00`); the meaning is unknown.
+
+P3 test 1 (2026-12-04) sent the per-key frame alone, and the keyboard showed no change. That fits this model.
 
 ## Per-key colour frame (HYPOTHESIS)
 
@@ -66,10 +78,21 @@ The three planes give identical positions for all 98 keys (cross-checked). Build
 
 Unknown: whether this frame alone switches the keyboard to custom mode, or whether an effect-select command must come first. In the vendor UI, custom mode is effect `0x11` (17); the reset-all-colours button (`0x594`) is only active there.
 
-## Lighting effect table (HYPOTHESIS)
+## Lighting effect table (record CONFIRMED, header partly)
 
 Sender: `Driver.exe` `0x445A30`. Effect structs are 28 bytes each: `brightness, speed, location, defcolorinde, R, G, B`, in `light.json` field order (`no1..`, parser `0x4932F0`). Each effect becomes an 8-byte record in the output stream:
 
-`[7 if defcolorinde == 15 else 8, brightness, speed, R, G, B, 5A, A5]`
+`[7 if defcolorinde == 15 else 8, brightness, speed, R, G, B, 5A, A5]` (CONFIRMED)
 
-The `5A A5` terminator is CONFIRMED in the code. Byte order inside the record is partly inferred: brightness and speed positions follow one traced record. The stream also contains fixed blocks (`FF …`, `09 03 09 03`). Not yet decoded.
+Capture check:
+- AlwaysOn set to red gives `08 06 03 ff 00 00 5a a5`.
+- Breathe from `light.json` no3 (254,156,110, br 6, sp 2, def 15) gives `07 06 02 fe 9c 6e 5a a5`.
+
+Stream start (output report 1), CONFIRMED values from the capture:
+
+`02 00 | custom? 00 | mode 01 | 00 09 00 00 | 00 00 05 | bar mode 04 | 00 00 00 00 | ff ff ff 00 ff ff 00 00 | 09 03 09 03 00 00 5a a5 | ff × 16`, then 16 effect records (effects 1..16; Off has none).
+
+- `mode` = vendor effect index (0 Off … 16 Musical, 17 Custom).
+- `bar mode` = light bar effect (`loglight.json`).
+- Reports 4-6 hold the light bar block: its own header, then records such as `08 03 03 ff 78 75 5a a5`.
+- Meaning of the fixed bytes (`09`, `05`, `ff…`, `09 03 09 03`) is unknown. Keep them byte for byte.

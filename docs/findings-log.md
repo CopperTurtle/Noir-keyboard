@@ -200,3 +200,18 @@ Workaround to test (no file edits): play any sound before launching the vendor a
 ## 2026-12-04 — Vendor hang workaround applied (PC file only)
 
 The cause is confirmed in code: the startup effect `[0x51F470]` is loaded from `Profiles\light.json` (loader `0x494CD0`, path string `0x4F9D94`). `[0x51F650]` is the light bar, from `Profiles\loglight.json` (`0x4F9D14`). With user approval, `tools/set_vendor_effect.py 1` (run as admin) changed `light.json` `"effect"` from 16 (Musical) to 1 (Always on). Backup: `backups/light.json.20261204-212549.bak`. Nothing was sent to the keyboard.
+
+## 2026-12-04 — First real capture: vendor "apply" for AlwaysOn red (CONFIRMED)
+
+With `light.json` effect set to 1, the vendor app opens normally. The launch capture (`20261204-212824-launch.pcap`) is empty: the app sends nothing on start.
+
+Capture `static-red` (user: Lighting > AlwaysOn > red > Apply), exported host-to-device only to `captures/20261204-static-red.txt`:
+- The transaction matches the static model exactly: feature `0E`, an output `b5 02 01 00 b5 08 08 08`, feature `01 … 40 00 00 14`, 6 effect-table reports, then feature `08`. Status: CONFIRMED.
+- The feature report is 8 bytes on the wire (SET_REPORT, no report ID). Output reports go to interrupt OUT ep `0x04`.
+- Effect record `[flag, brightness, speed, R, G, B, 5A, A5]`: CONFIRMED. AlwaysOn red = `08 06 03 ff 00 00`.
+- Stream byte 3 = mode (`01` = AlwaysOn); byte 12 = light bar mode (`04`).
+- No per-key frame is sent outside Custom mode.
+
+Next:
+1. Capture Custom mode (per-key) to confirm the frame and the mode-17 path.
+2. Replay this exact capture from `noir` to confirm our send path (allowlist exact bytes).

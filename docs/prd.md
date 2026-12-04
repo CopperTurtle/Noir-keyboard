@@ -75,13 +75,15 @@ Phases that need the device can be prepared offline: write the code, keep it dry
 
 Updated: 2026-12-04.
 
-- **Phase:** P3 in progress (first device write done). P4 / P5 UI and engine built ahead as preview only.
-- **Last done:** P3 test 1. The per-key frame alone was sent, with no HID error and no visible change. Static analysis then showed that the vendor app always sends a 4-step "apply" transaction (`0E` begin, effect table, per-key frame if mode 17, `08` commit). See `protocol.md` "Apply transaction".
-- **Next task:** pick a path.
-  - (a) Get the vendor app running and capture one real apply. This gives CONFIRMED packets and is preferred. The app hangs on launch; the cause is unknown.
-  - (b) Fully decode the effect table, then send the full transaction with mode 17. This takes more bytes on trust and needs approval.
-- **Blocked:** (a) launching the vendor app from the agent was refused by the permission system, so the user launches it or allows it.
-- **Open questions:** does `08` save to flash? Why does the vendor app hang? What is the hardware factory-reset combo? (Lighting hotkeys are known; see `device-notes.md`.)
+- **Phase:** P3 in progress. First lighting transaction CONFIRMED by capture.
+- **Last done:**
+  - Vendor hang fixed: `light.json` effect 16 changed to 1 (`tools/set_vendor_effect.py`).
+  - Captured the vendor "apply" for AlwaysOn red (`captures/20261204-static-red.txt`). The 5-step transaction and the effect record layout are CONFIRMED (`protocol.md`).
+- **Next task (device):**
+  1. Capture Custom mode with Edit Colors (per-key) and Apply.
+  2. Replay the captured static-red transaction from `noir` (exact bytes) to prove our send path, then build `noir effect`.
+- **Next task (offline):** a transaction builder in `noir-protocol` from the capture; P4 device thread.
+- **Open questions:** does `08` save to flash (does the colour survive a replug)? What are the fixed bytes in the effect table header?
 
 ## 7. Risks
 

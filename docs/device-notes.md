@@ -60,3 +60,16 @@ The `kN` index is the vendor's key index, not a scancode or matrix position. Do 
 ## Recovery
 
 - Vendor UI has a factory-reset control (SetUni dialog). Hardware reset combo: `TODO` (find and test before any keymap write).
+
+### Lighting hotkeys (on the keyboard, no software needed)
+
+Reported by the user 2026-12-04. These are the recovery path for lighting tests.
+
+| Combo | Action |
+|-------|--------|
+| right Fn + right Ctrl | cycle backlight mode (effect) |
+| right Fn + right Alt | mode of the long light bar at the top right |
+| right Fn + right Shift | RGB on / off |
+| right Fn + Up / Down | RGB brightness up / down |
+
+Not yet known: a hotkey for effect speed or colour, and the hardware factory-reset combo. These hotkeys do not touch the keymap.

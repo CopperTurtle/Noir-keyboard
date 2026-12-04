@@ -81,14 +81,14 @@ Updated: 2026-12-04.
   - (a) Get the vendor app running and capture one real apply. This gives CONFIRMED packets and is preferred. The app hangs on launch; the cause is unknown.
   - (b) Fully decode the effect table, then send the full transaction with mode 17. This takes more bytes on trust and needs approval.
 - **Blocked:** (a) launching the vendor app from the agent was refused by the permission system, so the user launches it or allows it.
-- **Open questions:** does `08` save to flash? Why does the vendor app hang? Is there a hardware reset combo?
+- **Open questions:** does `08` save to flash? Why does the vendor app hang? What is the hardware factory-reset combo? (Lighting hotkeys are known; see `device-notes.md`.)
 
 ## 7. Risks
 
 | Risk | Mitigation |
 |------|------------|
 | A wrong write corrupts onboard config (it happened before with the keymap) | Allowlist + dry run + confirm (P2); keymap last (P6-P7); never-send list in `protocol.md` |
-| The vendor app cannot restore defaults because it hangs | Find a hardware reset combo before P3 writes; keep the vendor app installed |
+| The vendor app cannot restore defaults because it hangs | Lighting recovers with keyboard hotkeys: right Fn + right Ctrl (mode), + right Shift (on/off), + Up/Down (brightness); see `device-notes.md`. Hardware factory reset still unknown |
 | Static-analysis hypotheses are wrong | P3 starts with the lowest-risk packet (colour only) and one change per test |
 | Opcode `08` may be a firmware / reset step | Never sent; not on the allowlist |
 | Session context lost between sessions | This file's "Current position" is updated every session |

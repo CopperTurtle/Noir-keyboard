@@ -6,6 +6,8 @@
 //!   (checks that every key sits at its real row/column).
 //! - `noir stream-test [--apply]`: gradient apply (Custom mode), then green and blue frame + commit,
 //!   3 s apart (does a bare frame update the LEDs? docs/prd.md P5).
+//! - `noir music-probe [--apply]`: with the keyboard already in Musical mode, sends fixed band
+//!   patterns for 4 s each (to learn how the firmware draws them). Only the Musical audio packet.
 //! - `noir profile <lightCus.json> [--apply]`: Custom mode from a vendor per-key profile.
 //! - `noir replay <capture.txt> [--apply]`: resend a captured vendor apply byte for byte.
 //!
@@ -38,6 +40,7 @@ fn main() -> ExitCode {
             rgb(r, g, b).map(|c| noir_protocol::custom_colors(&[c; noir_protocol::KEYS]))
         }
         ["stream-test"] => return stream_test(apply),
+        ["music-probe"] => return music_probe(apply),
         ["gradient"] => Ok(noir_protocol::custom_colors(&gradient())),
         ["profile", path] => read(path)
             .and_then(|t| noir_protocol::lightcus_from_json(&t))
@@ -49,6 +52,7 @@ fn main() -> ExitCode {
        noir static|color <R> <G> <B> [--apply]
        noir gradient [--apply]
        noir stream-test [--apply]
+       noir music-probe [--apply]
        noir profile <lightCus.json> [--apply]
        noir replay <capture.txt> [--apply]"
             );
@@ -109,6 +113,74 @@ fn stream_test(apply: bool) -> ExitCode {
             return ExitCode::FAILURE;
         }
         println!("step {} sent", i + 1);
+    }
+    ExitCode::SUCCESS
+}
+
+/// Musical packet from 16 levels 0..1 (16 stereo i16 frames, both channels the same).
+fn music_levels(levels: [f32; 16]) -> noir_protocol::Transaction {
+    let mut a = [0u8; 64];
+    for (i, v) in levels.iter().enumerate() {
+        let s = ((v * 32767.0) as i16).to_le_bytes();
+        a[i * 4..i * 4 + 2].copy_from_slice(&s);
+        a[i * 4 + 2..i * 4 + 4].copy_from_slice(&s);
+    }
+    noir_protocol::music_packet(&a)
+}
+
+/// Fixed patterns, 4 s each, so the user can say what the firmware draws for each.
+fn music_probe(apply: bool) -> ExitCode {
+    let ramp: [f32; 16] = std::array::from_fn(|i| i as f32 / 15.0);
+    let phases: [(&str, [f32; 16]); 6] = [
+        ("1 silence (all 0)", [0.0; 16]),
+        ("2 all full (1.0)", [1.0; 16]),
+        ("3 all half (0.5)", [0.5; 16]),
+        (
+            "4 first 4 frames full, rest 0",
+            std::array::from_fn(|i| if i < 4 { 1.0 } else { 0.0 }),
+        ),
+        (
+            "5 last 4 frames full, rest 0",
+            std::array::from_fn(|i| if i >= 12 { 1.0 } else { 0.0 }),
+        ),
+        ("6 ramp 0 -> 1", ramp),
+    ];
+    for (n, l) in &phases {
+        println!("{n}");
+        print(&music_levels(*l));
+    }
+    if !apply {
+        println!("DRY RUN, nothing sent. Add --apply to send.");
+        return ExitCode::SUCCESS;
+    }
+    print!("Keyboard must be in Musical mode. Sends 6 patterns, 4 s each. Type YES to send: ");
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+    let mut answer = String::new();
+    if std::io::stdin().read_line(&mut answer).is_err() || answer.trim() != "YES" {
+        println!("Not sent.");
+        return ExitCode::FAILURE;
+    }
+    let dev = match hidapi::HidApi::new()
+        .map_err(noir_device::SendError::Hid)
+        .and_then(|api| noir_device::open_config(&api))
+    {
+        Ok(d) => d,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    for (n, l) in &phases {
+        println!("{n}");
+        let t = music_levels(*l);
+        let start = std::time::Instant::now();
+        while start.elapsed() < std::time::Duration::from_secs(4) {
+            if let Err(e) = noir_device::send_unpaced(&dev, &t) {
+                eprintln!("error: {e}");
+                return ExitCode::FAILURE;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(64));
+        }
     }
     ExitCode::SUCCESS
 }

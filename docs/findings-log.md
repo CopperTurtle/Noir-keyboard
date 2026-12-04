@@ -258,3 +258,9 @@ How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
 - Light bar: table byte 11 = mode (0 Off, 1 Always on, 2 Neon, 3 Breathe, 4 Ambilight, 5 Marquee). Records at table 240 + (mode-1)*8, same 8-byte layout. Always on red `08 06 02 FF 00 00`, blue `08 06 02 00 00 FF`.
 - The vendor UI has no direction control for Rotate or the light bar.
 - Builder (`noir_protocol::lighting`) reproduces all 5 applies; only stale buffer bytes differ (table byte 19, begin output tail).
+
+## 2026-12-04 22:43 and 22:44: bare frame does not update LEDs (CONFIRMED, twice)
+
+- `noir stream-test --apply`: full Custom apply (gradient), then `CUSTOM_FRAME_HEADER` + 7 outputs alone (green), then the same (blue), 3 s apart.
+- User saw the gradient only. Green and blue never showed. The keyboard ignores a frame without begin/table/commit, even in Custom mode.
+- So streaming needs at least a commit per frame. Open: is a shorter shape (frame + commit) enough, and does commit `08` write flash?

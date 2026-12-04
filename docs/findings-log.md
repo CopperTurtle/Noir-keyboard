@@ -178,3 +178,9 @@ So opcode `08` is the end of the normal "apply", not a firmware step as first fe
 The `ReadFile` loop at `0x465160` runs on its own thread and reads 4-byte reports from the third handle (`0x517970`, likely interface 1 `Col05`, page `FF00`). It does not explain the launch hang.
 
 Next: either (a) get the vendor app running and capture one real "apply" (CONFIRMED packets), or (b) send the full 4-step sequence with mode 17, after the effect table is fully decoded and the user approves.
+
+## 2026-12-04 — Mode cycle after test 1 (read-only observation)
+
+Action: the user cycled every backlight mode with right Fn + right Ctrl. Nothing was sent from the PC.
+
+Result: no mode shows all keys red. Status: CONFIRMED (observation). The test 1 frame was not stored in any mode the hotkey reaches, which fits the apply-transaction model: without `0E` begin and `08` commit, the frame is dropped.

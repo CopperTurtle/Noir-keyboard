@@ -108,6 +108,10 @@ Optional (static analysis of the vendor app, only for understanding the protocol
 
 ## Roadmap
 
+Phases, exit criteria and the current position are tracked in `docs/prd.md` (source of truth for progress; this list is the original feature order).
+
+**Session start/end:** read `docs/prd.md` "Current position" first; update it (phase, last done, next task, blockers) before ending a session.
+
 1. [x] Identify device (VID/PID, interfaces, HID descriptors) → `docs/device-notes.md`
 2. [ ] Capture + decode: static color / brightness
 3. [ ] Capture + decode: vendor's built-in effect modes (mode ID, speed, direction, colors)

@@ -389,7 +389,7 @@ impl App {
             let l = &self.light;
             let t = ui.input(|i| i.time) as f32;
             let mut fx = l.params;
-            fx.audio = l.music.as_ref().map(music::Music::bands);
+            fx.audio = l.music.as_ref().map(music::Music::level);
             let colors = noir_effects::render(l.effect, &fx, t, &l.leds, &l.custom);
             for (k, c) in self.board.keys.iter().zip(&colors) {
                 // shortcut: solid soft glow; the design's 3 px halftone glow is not drawn yet
@@ -605,10 +605,10 @@ impl App {
         } else if let (Effect::Musical, Some(m)) = (l.effect, &l.music) {
             ui.horizontal(|ui| {
                 label(ui, "SEND");
-                let mut sp = m.spectrum.load(Ordering::Relaxed);
-                ui.selectable_value(&mut sp, true, mono_text("SPECTRUM"));
+                let mut sp = m.smooth.load(Ordering::Relaxed);
+                ui.selectable_value(&mut sp, true, mono_text("SMOOTH"));
                 ui.selectable_value(&mut sp, false, mono_text("RAW (VENDOR)"));
-                m.spectrum.store(sp, Ordering::Relaxed);
+                m.smooth.store(sp, Ordering::Relaxed);
                 m.speed.store(l.params.speed, Ordering::Relaxed);
                 label(
                     ui,

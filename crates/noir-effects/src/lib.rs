@@ -187,8 +187,8 @@ pub struct Params {
     pub reverse: bool,
     /// `None` = rainbow (vendor "Chromatogram").
     pub color: Option<Rgb>,
-    /// Live band levels 0..1 (bass to treble) for the Musical preview; `None` draws a fake one.
-    pub audio: Option<[f32; 16]>,
+    /// Live meter level 0..1 for the Musical preview; `None` draws a fake one.
+    pub audio: Option<f32>,
 }
 
 impl Default for Params {
@@ -302,15 +302,13 @@ fn pixel(e: Effect, p: &Params, t: f32, i: usize, x: f32, y: f32, custom: Option
             mul(base(1.0 - y), on)
         }
         Effect::Musical => {
-            // Live spectrum when given (16 bands across the board), else a fake one.
-            let bar = (x * 18.0).floor();
-            let level = match p.audio {
-                Some(b) => b[((x * 16.0) as usize).min(15)],
-                None => {
-                    0.5 + 0.25 * (t * 2.1 + bar * 0.9).sin() + 0.2 * (t * 3.7 + bar * 1.7).sin()
-                }
-            };
-            mul(base(bar / 18.0 * 0.8), (1.0 - y <= level) as u8 as f32)
+            // The firmware's VU meter: whole rows light from the bottom by the level
+            // (music-probe 2026-12-04). Without live audio, a fake beat.
+            let level = p
+                .audio
+                .unwrap_or_else(|| 0.55 + 0.3 * (t * 2.3).sin() * (t * 0.7).cos());
+            let row = ((1.0 - y) * 6.0).floor(); // 0 = bottom row
+            mul(base(1.0 - y), (row < level * 6.0) as u8 as f32)
         }
         Effect::Custom => custom.map_or([0.0; 3], rgbf),
         Effect::Aurora => {

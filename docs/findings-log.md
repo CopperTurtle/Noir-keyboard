@@ -283,3 +283,9 @@ How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
   3. `WriteFile(65 bytes)`: report ID 0 + the first 64 raw bytes of loopback audio (mix format, usually f32 stereo).
 - No begin, no commit: likely not saved to flash. The firmware draws the Musical effect itself from those bytes.
 - Noir app: `music.rs` listens with cpal loopback on its own thread and sends `music_packet` every 128 ms after a Musical apply. Silence sends zeros. Not tested on the device yet.
+
+## 2026-12-04 23:28: how the firmware draws Musical (CONFIRMED by user, `noir music-probe`)
+
+- Keyboard in Musical mode, fixed audio packets 8 s each: silence = all off; all frames 1.0 = all on and strobing; all 0.5 = every row but the F row on; first 4 frames full / last 4 full / ramp = all on.
+- So the firmware draws a VU meter: whole rows from the bottom by the peak of the 16 frames, about 6 dB per row (0.5 = -6 dB = one row down). Full scale strobes. The frame index does not pick a column.
+- App: SMOOTH sends one auto-gained, smoothed level as amplitude 0.9 * 0.5^(6 * (1 - level)); the preview draws the same rows.

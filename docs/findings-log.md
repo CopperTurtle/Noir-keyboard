@@ -274,3 +274,12 @@ How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
 - Power switch off 5 s, USB out, then on: keys still blue. CONFIRMED enough to act on: an apply (commit `08`) is stored in non-volatile memory.
 - Decision: no streaming with a commit per frame. Flash endurance is often 10k-100k cycles; 2 fps would use that up in hours. Noir effects stay preview-only.
 - Lead: vendor Musical mode (16) updates LEDs from audio in real time (handler `0x40F` -> `0x473390`). Capture it while audio plays to find a non-saving real-time packet.
+
+## 2026-12-04 23:10: Musical mode packet (static analysis, HYPOTHESIS until sent)
+
+- Vendor `0x46B623` (WM_TIMER id 0x40F, `SetTimer` 0x80 = 128 ms, armed when effect = 16):
+  1. `0x473390` collects >= 0x80 bytes from the WASAPI loopback client `[0x518BB0]` (system output, not the mic). It loops on `Sleep(1)` with no timeout; with a null client or no packets it never returns: this is the vendor hang.
+  2. `HidD_SetFeature(9 bytes)`: report ID 0, `06 00 00 00 40 00 40 00`.
+  3. `WriteFile(65 bytes)`: report ID 0 + the first 64 raw bytes of loopback audio (mix format, usually f32 stereo).
+- No begin, no commit: likely not saved to flash. The firmware draws the Musical effect itself from those bytes.
+- Noir app: `music.rs` listens with cpal loopback on its own thread and sends `music_packet` every 128 ms after a Musical apply. Silence sends zeros. Not tested on the device yet.

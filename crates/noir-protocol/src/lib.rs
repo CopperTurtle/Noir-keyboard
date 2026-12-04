@@ -167,6 +167,13 @@ pub const TABLE_HEADER: [u8; 9] = [0x00, 0x01, 0x00, 0x00, 0x00, 0x40, 0x00, 0x0
 pub const TABLE: usize = 6 * (REPORT - 1);
 /// Commit: feature `08`, no output reports.
 pub const COMMIT: [u8; 9] = [0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00];
+/// Musical (effect 16) audio packet header: feature `06 00 00 00 40 00 40 00`, then one 64-byte
+/// output of raw loopback audio. No begin, no commit. The vendor sends it every 128 ms
+/// (`SetTimer` id 0x40F, 0x80 ms) from `0x46B66E` (HYPOTHESIS: static analysis, not captured).
+pub const MUSIC_HEADER: [u8; 9] = [0x00, 0x06, 0x00, 0x00, 0x00, 0x40, 0x00, 0x40, 0x00];
+/// Musical effect index.
+pub const MODE_MUSICAL: u8 = 16;
+
 /// Vendor effect index of Custom (per-key) mode; only this mode sends the per-key frame.
 pub const MODE_CUSTOM: u8 = 0x11;
 
@@ -178,7 +185,8 @@ impl Transaction {
     /// The allowlist: only the exact shape the vendor app sends for lighting.
     /// `BEGIN`, its output, `TABLE_HEADER` + 6 outputs, optional `CUSTOM_FRAME_HEADER` + 7 outputs,
     /// `COMMIT`. Also a frame + commit (`CUSTOM_FRAME_HEADER` + 7 outputs + `COMMIT`, the vendor's
-    /// own tail) for streaming in Custom mode; a bare frame is ignored by the keyboard. Anything else (keymap pages, other opcodes, extra or
+    /// own tail) for streaming in Custom mode; a bare frame is ignored by the keyboard. And the
+    /// Musical audio packet (`MUSIC_HEADER` + 1 output). Anything else (keymap pages, other opcodes, extra or
     /// missing steps) is refused.
     pub fn is_allowed(&self) -> bool {
         let s = &self.0;
@@ -190,6 +198,7 @@ impl Transaction {
             matches!(s.get(1), Some(Step::Output(o)) if o[0] == 0 && o[1..9] == BEGIN_OUTPUT);
         let base = feature(0, &BEGIN) && begin_ok && feature(2, &TABLE_HEADER) && outputs(3, 6);
         match s.len() {
+            2 => feature(0, &MUSIC_HEADER) && outputs(1, 1),
             9 => feature(0, &CUSTOM_FRAME_HEADER) && outputs(1, 7) && feature(8, &COMMIT),
             10 => base && feature(9, &COMMIT),
             18 => {
@@ -430,6 +439,13 @@ pub fn frame_commit(rgb: &[[u8; 3]; KEYS]) -> Transaction {
     Transaction(s)
 }
 
+/// One Musical audio packet: the first 64 bytes of loopback audio, as the vendor sends them.
+pub fn music_packet(audio: &[u8; 64]) -> Transaction {
+    let mut out = [0u8; REPORT];
+    out[1..].copy_from_slice(audio);
+    Transaction(vec![Step::Feature(MUSIC_HEADER), Step::Output(out)])
+}
+
 /// Reads `Profiles/lightCus.json` text: `{"keyboard": {"k1": {"R": "0", "G": "0", "B": "0", ...}}}`.
 pub fn lightcus_from_json(text: &str) -> Result<[[u8; 3]; KEYS], String> {
     let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
@@ -660,6 +676,17 @@ mod tests {
         let mut wrong = f;
         wrong.0[0] = Step::Feature(COMMIT);
         assert!(!wrong.is_allowed());
+    }
+
+    #[test]
+    fn music_packet_is_allowed() {
+        let m = music_packet(&[7; 64]);
+        assert!(m.is_allowed());
+        let Step::Output(o) = &m.0[1] else { panic!() };
+        assert_eq!((o[0], o[1], o[64]), (0, 7, 7));
+        let mut w = m;
+        w.0[0] = Step::Feature(COMMIT);
+        assert!(!w.is_allowed());
     }
 
     #[test]

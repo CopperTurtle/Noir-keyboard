@@ -187,6 +187,8 @@ pub struct Params {
     pub reverse: bool,
     /// `None` = rainbow (vendor "Chromatogram").
     pub color: Option<Rgb>,
+    /// Live audio level 0..1 for the Musical preview; `None` draws a fake spectrum.
+    pub audio: Option<f32>,
 }
 
 impl Default for Params {
@@ -196,6 +198,7 @@ impl Default for Params {
             speed: 2,
             reverse: false,
             color: None,
+            audio: None,
         }
     }
 }
@@ -299,10 +302,13 @@ fn pixel(e: Effect, p: &Params, t: f32, i: usize, x: f32, y: f32, custom: Option
             mul(base(1.0 - y), on)
         }
         Effect::Musical => {
-            // Preview only: a fake spectrum; the real mode follows the PC's audio output.
+            // Bars move with the live audio level when given, else a fake spectrum.
             let bar = (x * 18.0).floor();
-            let level =
-                0.5 + 0.25 * (t * 2.1 + bar * 0.9).sin() + 0.2 * (t * 3.7 + bar * 1.7).sin();
+            let wobble = 0.25 * (t * 2.1 + bar * 0.9).sin() + 0.2 * (t * 3.7 + bar * 1.7).sin();
+            let level = match p.audio {
+                Some(a) => a * (0.75 + wobble),
+                None => 0.5 + wobble,
+            };
             mul(base(bar / 18.0 * 0.8), (1.0 - y <= level) as u8 as f32)
         }
         Effect::Custom => custom.map_or([0.0; 3], rgbf),

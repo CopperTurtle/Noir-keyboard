@@ -119,6 +119,18 @@ pub fn send(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), 
     r
 }
 
+/// Like [`send`] but not logged: for the Musical audio packet, sent every 128 ms (logging it would
+/// grow writes.log by megabytes per hour). Still allowlist-checked.
+pub fn send_unlogged(
+    api: &hidapi::HidApi,
+    t: &noir_protocol::Transaction,
+) -> Result<(), SendError> {
+    if !t.is_allowed() {
+        return Err(SendError::NotAllowed);
+    }
+    send_steps(api, t)
+}
+
 fn send_steps(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), SendError> {
     let iface = list(api)
         .into_iter()

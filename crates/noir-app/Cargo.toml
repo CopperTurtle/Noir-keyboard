@@ -18,3 +18,4 @@ hidapi.workspace = true
 noir-device.workspace = true
 noir-effects.workspace = true
 noir-protocol.workspace = true
+cpal = "0.18.2"

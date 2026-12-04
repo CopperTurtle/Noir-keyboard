@@ -96,3 +96,10 @@ Stream start (output report 1), CONFIRMED values from the capture:
 - `bar mode` = light bar effect (`loglight.json`).
 - Reports 4-6 hold the light bar block: its own header, then records such as `08 03 03 ff 78 75 5a a5`.
 - Meaning of the fixed bytes (`09`, `05`, `ff…`, `09 03 09 03`) is unknown. Keep them byte for byte.
+
+## Colour flag and light bar (CONFIRMED 2026-12-04, captures/20261204-lighting-bar.txt)
+
+- Effect record `[flag, brightness, speed, R, G, B, 5A, A5]`: flag 7 = Chromatogram (rainbow), flag 8 = the RGB. AlwaysOn shows the RGB with either flag.
+- Light bar mode: table byte 11. 0 Off, 1 Always on, 2 Neon, 3 Breathe, 4 Ambilight, 5 Marquee.
+- Light bar records: table offset 240 + (mode-1)*8, same layout as effect records.
+- Builder: `noir_protocol::lighting(mode, record, frame, bar)`.

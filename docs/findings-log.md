@@ -184,3 +184,15 @@ Next: either (a) get the vendor app running and capture one real "apply" (CONFIR
 Action: the user cycled every backlight mode with right Fn + right Ctrl. Nothing was sent from the PC.
 
 Result: no mode shows all keys red. Status: CONFIRMED (observation). The test 1 frame was not stored in any mode the hotkey reaches, which fits the apply-transaction model: without `0E` begin and `08` commit, the frame is dropped.
+
+## 2026-12-04 — Vendor app hang: root cause found (read-only)
+
+Action: the user launched the vendor app and let it hang. `tools/hangstack.py`, run as admin, read each thread's EIP and the exe return addresses on its stack. Nothing was sent to the device.
+
+Finding: the UI thread is stuck in a busy-wait for audio. Status: CONFIRMED for where it hangs (stack sample); HYPOTHESIS for the trigger.
+- Main thread: `Sleep(1)` at `0x473424`, inside `0x473390`, called from the window procedure `0x469C30` for message `0x40F` (`0x46B63A`).
+- `0x473390` loops until it has `0x80` bytes from an `IAudioCaptureClient` (`[0x518BB0]`, vtable `+0x14` GetNextPacketSize, `+0x0C` GetBuffer, `+0x10` ReleaseBuffer). The client comes from `IAudioClient::Initialize(shared, AUDCLNT_STREAMFLAGS_LOOPBACK 0x20000, …)` at `0x473338`, which captures the speaker output.
+- The loop has no timeout. WASAPI loopback delivers no packets while nothing is playing, and the client stays NULL if init fails. Either way the loop never ends.
+- Message `0x40F` is posted at startup when the effect `[0x51F470] == 0x10` (`0x472BF8`). Effect 16 is the music-reactive mode, and `Profiles/light.json` has `"effect": 16`.
+
+Workaround to test (no file edits): play any sound before launching the vendor app, then switch it to a non-music effect.

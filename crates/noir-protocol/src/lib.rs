@@ -146,6 +146,34 @@ pub fn output_reports(frame: &[u8; FRAME]) -> Vec<[u8; REPORT]> {
         .collect()
 }
 
+/// One device write: a feature-report header, then output reports (docs/protocol.md, "Command pattern").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Command {
+    pub header: [u8; 9],
+    pub reports: Vec<[u8; REPORT]>,
+}
+
+/// The only commands that may reach the device: (header, number of output reports).
+/// Lighting candidates only. Keymap pages and opcode `08` must never be added (docs/protocol.md).
+pub const ALLOWED: &[([u8; 9], usize)] = &[(CUSTOM_FRAME_HEADER, 7)];
+
+impl Command {
+    /// True only for an exact allowlisted header with its exact report count.
+    pub fn is_allowed(&self) -> bool {
+        ALLOWED
+            .iter()
+            .any(|(h, n)| *h == self.header && *n == self.reports.len())
+    }
+}
+
+/// Per-key colour upload as one command.
+pub fn custom_frame_command(rgb: &[[u8; 3]; KEYS]) -> Command {
+    Command {
+        header: CUSTOM_FRAME_HEADER,
+        reports: output_reports(&custom_frame(rgb)),
+    }
+}
+
 /// Reads `Profiles/lightCus.json` text: `{"keyboard": {"k1": {"R": "0", "G": "0", "B": "0", ...}}}`.
 pub fn lightcus_from_json(text: &str) -> Result<[[u8; 3]; KEYS], String> {
     let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
@@ -199,6 +227,28 @@ mod tests {
         assert!(r.iter().all(|p| p[0] == 0));
         assert_eq!(r[6][1..=12], [0xAB; 12]); // 396 - 6*64 = 12 bytes in the last report
         assert!(r[6][13..].iter().all(|&b| b == 0));
+    }
+
+    #[test]
+    fn only_allowlisted_commands_pass() {
+        let ok = custom_frame_command(&[[1, 2, 3]; KEYS]);
+        assert!(ok.is_allowed());
+        let mut short = ok.clone();
+        short.reports.pop();
+        assert!(!short.is_allowed());
+        // Keymap page 0x08 and opcode 08 (docs/protocol.md never-send list).
+        for h in [
+            [0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x14],
+            [0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00],
+        ] {
+            assert!(
+                !Command {
+                    header: h,
+                    ..ok.clone()
+                }
+                .is_allowed()
+            );
+        }
     }
 
     #[test]

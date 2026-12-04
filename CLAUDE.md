@@ -149,6 +149,7 @@ cargo test --workspace                       # unit tests (no hardware needed)
 cargo clippy --workspace --all-targets
 cargo run -p noir-cli -- list --descriptors  # read-only: HID interfaces + report descriptors
 cargo run -p noir-cli -- profile "C:/Program Files (x86)/Noir x Yunzii IF98 Pro/Profiles/lightCus.json"   # dry run: per-key colour packets, nothing sent
+cargo run -p noir-cli -- color 255 0 0            # dry run; --apply asks for typed YES and WRITES to the keyboard (allowlisted packets only)
 cargo run -p noir-app                        # GUI (read-only for now)
 cargo run -p noir-app -- --screen keymap --screenshot out.png   # render a screen to PNG and quit
 python tools/keytest.py                      # read-only: what each key press sends to the PC

@@ -1,9 +1,10 @@
 [package]
 name = "noir-device"
-description = "Read-only HID discovery for the Noir x Yunzii IF98 Pro"
+description = "HID discovery and the single gated write path for the Noir x Yunzii IF98 Pro"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
 hidapi.workspace = true
+noir-protocol.workspace = true

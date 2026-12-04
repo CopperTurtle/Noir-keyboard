@@ -1,4 +1,7 @@
-//! Read-only device discovery. Nothing in this crate writes to the keyboard.
+//! Device discovery and the single write path.
+//!
+//! [`send`] is the only function that writes to the keyboard. It refuses any command that is not on
+//! the allowlist in `noir_protocol::ALLOWED` (docs/prd.md R2). Everything else here is read-only.
 
 /// USB vendor ID. CONFIRMED by enumeration 2026-12-03 (docs/findings-log.md); same value the vendor app
 /// matches in `Driver.exe` at 0x443970.
@@ -70,6 +73,58 @@ pub fn report_descriptor(api: &hidapi::HidApi, path: &str) -> hidapi::HidResult<
     let n = dev.get_report_descriptor(&mut buf)?;
     buf.truncate(n);
     Ok(buf)
+}
+
+/// Why [`send`] did not write.
+#[derive(Debug)]
+pub enum SendError {
+    /// Not on `noir_protocol::ALLOWED`; nothing was opened or sent.
+    NotAllowed,
+    /// No interface with VID/PID and `mi_02` is present.
+    NoDevice,
+    Hid(hidapi::HidError),
+}
+
+impl std::fmt::Display for SendError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NotAllowed => write!(
+                f,
+                "command is not on the allowlist (noir_protocol::ALLOWED)"
+            ),
+            Self::NoDevice => write!(
+                f,
+                "config interface (mi_02) not found; is the keyboard plugged in over USB?"
+            ),
+            Self::Hid(e) => write!(f, "HID: {e}"),
+        }
+    }
+}
+
+impl From<hidapi::HidError> for SendError {
+    fn from(e: hidapi::HidError) -> Self {
+        Self::Hid(e)
+    }
+}
+
+/// Writes one command to the config interface: feature header, 50 ms pause (as the vendor app does),
+/// then the output reports. Checks the allowlist before touching the device.
+pub fn send(api: &hidapi::HidApi, cmd: &noir_protocol::Command) -> Result<(), SendError> {
+    if !cmd.is_allowed() {
+        return Err(SendError::NotAllowed);
+    }
+    let iface = list(api)
+        .into_iter()
+        .find(Interface::is_config)
+        .ok_or(SendError::NoDevice)?;
+    let path = std::ffi::CString::new(iface.path).map_err(|_| SendError::NoDevice)?;
+    let dev = api.open_path(&path)?;
+    dev.send_feature_report(&cmd.header)?;
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    for r in &cmd.reports {
+        dev.write(r)?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

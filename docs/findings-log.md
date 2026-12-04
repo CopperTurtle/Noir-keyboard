@@ -264,3 +264,9 @@ How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
 - `noir stream-test --apply`: full Custom apply (gradient), then `CUSTOM_FRAME_HEADER` + 7 outputs alone (green), then the same (blue), 3 s apart.
 - User saw the gradient only. Green and blue never showed. The keyboard ignores a frame without begin/table/commit, even in Custom mode.
 - So streaming needs at least a commit per frame. Open: is a shorter shape (frame + commit) enough, and does commit `08` write flash?
+
+## 2026-12-04 22:47: frame + commit updates LEDs (CONFIRMED)
+
+- `noir stream-test --apply`: gradient apply, then `CUSTOM_FRAME_HEADER` + 7 outputs + `COMMIT` (green), then the same in blue.
+- User saw the keys end blue. So in Custom mode the vendor's tail (frame + commit) is enough; begin and table are not needed per frame.
+- Still open: does commit `08` write flash (replug test)?

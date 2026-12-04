@@ -4,6 +4,8 @@
 //! - `noir color <R> <G> <B> [--apply]`: Custom mode, every key one colour.
 //! - `noir gradient [--apply]`: Custom mode, red to blue left to right, more green lower down
 //!   (checks that every key sits at its real row/column).
+//! - `noir stream-test [--apply]`: gradient apply (Custom mode), then green and blue frames alone,
+//!   3 s apart (does a bare frame update the LEDs? docs/prd.md P5).
 //! - `noir profile <lightCus.json> [--apply]`: Custom mode from a vendor per-key profile.
 //! - `noir replay <capture.txt> [--apply]`: resend a captured vendor apply byte for byte.
 //!
@@ -35,6 +37,7 @@ fn main() -> ExitCode {
         ["color", r, g, b] => {
             rgb(r, g, b).map(|c| noir_protocol::custom_colors(&[c; noir_protocol::KEYS]))
         }
+        ["stream-test"] => return stream_test(apply),
         ["gradient"] => Ok(noir_protocol::custom_colors(&gradient())),
         ["profile", path] => read(path)
             .and_then(|t| noir_protocol::lightcus_from_json(&t))
@@ -45,6 +48,7 @@ fn main() -> ExitCode {
                 "usage: noir list [--descriptors]
        noir static|color <R> <G> <B> [--apply]
        noir gradient [--apply]
+       noir stream-test [--apply]
        noir profile <lightCus.json> [--apply]
        noir replay <capture.txt> [--apply]"
             );
@@ -65,6 +69,48 @@ fn rgb(r: &str, g: &str, b: &str) -> Result<[u8; 3], String> {
         (Ok(r), Ok(g), Ok(b)) => Ok([r, g, b]),
         _ => Err("R G B must each be 0..=255".into()),
     }
+}
+
+/// Gradient full apply, then two bare frames. One confirmation for the whole sequence.
+fn stream_test(apply: bool) -> ExitCode {
+    let steps = [
+        noir_protocol::custom_colors(&gradient()),
+        noir_protocol::frame_only(&[[0, 255, 0]; noir_protocol::KEYS]),
+        noir_protocol::frame_only(&[[0, 0, 255]; noir_protocol::KEYS]),
+    ];
+    for t in &steps {
+        print(t);
+        println!();
+    }
+    if !apply {
+        println!("DRY RUN, nothing sent. Add --apply to send.");
+        return ExitCode::SUCCESS;
+    }
+    print!("Sends: gradient, then (3 s) all green, then (3 s) all blue. Type YES to send: ");
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+    let mut answer = String::new();
+    if std::io::stdin().read_line(&mut answer).is_err() || answer.trim() != "YES" {
+        println!("Not sent.");
+        return ExitCode::FAILURE;
+    }
+    let api = match hidapi::HidApi::new() {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    for (i, t) in steps.iter().enumerate() {
+        if i > 0 {
+            std::thread::sleep(std::time::Duration::from_secs(3));
+        }
+        if let Err(e) = noir_device::send(&api, t) {
+            eprintln!("error at step {}: {e}", i + 1);
+            return ExitCode::FAILURE;
+        }
+        println!("step {} sent", i + 1);
+    }
+    ExitCode::SUCCESS
 }
 
 /// Colour from matrix position: red to blue by column, green rises by row.

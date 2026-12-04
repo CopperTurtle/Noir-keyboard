@@ -177,7 +177,9 @@ const TEMPLATE_CAPTURE: &str = include_str!("../../../captures/20261204-static-r
 impl Transaction {
     /// The allowlist: only the exact shape the vendor app sends for lighting.
     /// `BEGIN`, its output, `TABLE_HEADER` + 6 outputs, optional `CUSTOM_FRAME_HEADER` + 7 outputs,
-    /// `COMMIT`. Anything else (keymap pages, other opcodes, extra or missing steps) is refused.
+    /// `COMMIT`. Also a bare frame (`CUSTOM_FRAME_HEADER` + 7 outputs, the vendor's own middle
+    /// part) for streaming in Custom mode. Anything else (keymap pages, other opcodes, extra or
+    /// missing steps) is refused.
     pub fn is_allowed(&self) -> bool {
         let s = &self.0;
         let feature = |i: usize, h: &[u8; 9]| matches!(s.get(i), Some(Step::Feature(f)) if f == h);
@@ -188,6 +190,7 @@ impl Transaction {
             matches!(s.get(1), Some(Step::Output(o)) if o[0] == 0 && o[1..9] == BEGIN_OUTPUT);
         let base = feature(0, &BEGIN) && begin_ok && feature(2, &TABLE_HEADER) && outputs(3, 6);
         match s.len() {
+            8 => feature(0, &CUSTOM_FRAME_HEADER) && outputs(1, 7),
             10 => base && feature(9, &COMMIT),
             18 => {
                 base && feature(9, &CUSTOM_FRAME_HEADER) && outputs(10, 7) && feature(17, &COMMIT)
@@ -414,6 +417,18 @@ pub fn custom_colors(rgb: &[[u8; 3]; KEYS]) -> Transaction {
     lighting(MODE_CUSTOM, None, Some(&custom_frame(rgb)), None)
 }
 
+/// Per-key frame alone, no begin / table / commit: for streaming while the board is in Custom
+/// mode. Whether the LEDs follow it is being tested (docs/prd.md P5).
+pub fn frame_only(rgb: &[[u8; 3]; KEYS]) -> Transaction {
+    let mut s = vec![Step::Feature(CUSTOM_FRAME_HEADER)];
+    s.extend(
+        output_reports(&custom_frame(rgb))
+            .into_iter()
+            .map(Step::Output),
+    );
+    Transaction(s)
+}
+
 /// Reads `Profiles/lightCus.json` text: `{"keyboard": {"k1": {"R": "0", "G": "0", "B": "0", ...}}}`.
 pub fn lightcus_from_json(text: &str) -> Result<[[u8; 3]; KEYS], String> {
     let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
@@ -632,6 +647,18 @@ mod tests {
                 assert_eq!(x, y, "apply {} step {i}", n + 1);
             }
         }
+    }
+
+    #[test]
+    fn frame_only_is_allowed_and_nothing_else_short() {
+        let f = frame_only(&[[0, 255, 0]; KEYS]);
+        assert!(f.is_allowed());
+        let mut cut = f.clone();
+        cut.0.pop();
+        assert!(!cut.is_allowed());
+        let mut wrong = f;
+        wrong.0[0] = Step::Feature(COMMIT);
+        assert!(!wrong.is_allowed());
     }
 
     #[test]

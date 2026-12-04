@@ -629,16 +629,19 @@ impl App {
             }
             Source::Vendor { index } => {
                 let p = &l.params;
-                // flag 7 = own RGB colour; 8 = palette entry, rgb 0 = rainbow (as Neon in light.json).
-                // HYPOTHESIS for the rainbow case: not captured yet.
-                let (flag, rgb) = p.color.map_or((8, [0, 0, 0]), |c| (7, c));
-                let record = noir_protocol::Record {
-                    flag,
+                // Single colour: flag 7 + RGB (CONFIRMED with Breathe). "Rainbow" is not decoded:
+                // flag 8 + RGB 0 turned the keys black (2026-12-04), so keep the vendor's own colour
+                // for that effect and change only brightness and speed.
+                let vendor = (1..=16)
+                    .contains(&index)
+                    .then(|| noir_protocol::record(&noir_protocol::template_table(), index));
+                let record = vendor.map(|v| noir_protocol::Record {
+                    flag: if p.color.is_some() { 7 } else { v.flag },
                     brightness: p.brightness,
                     speed: p.speed,
-                    rgb,
-                };
-                Some(noir_protocol::vendor_effect(index, Some(record)))
+                    rgb: p.color.unwrap_or(v.rgb),
+                });
+                Some(noir_protocol::vendor_effect(index, record))
             }
             Source::Noir => None,
         }
@@ -711,13 +714,13 @@ fn params_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
     });
 }
 
-/// Rainbow ("Chromatogram" in the vendor app) or one colour.
+/// DEFAULT keeps the vendor's own colour for the effect (preview draws a rainbow), or one colour.
 fn color_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
     ui.push_id(id, |ui| {
         ui.horizontal(|ui| {
             label(ui, "COLOUR");
             if ui
-                .selectable_label(p.color.is_none(), mono_text("RAINBOW"))
+                .selectable_label(p.color.is_none(), mono_text("DEFAULT"))
                 .clicked()
             {
                 p.color = None;

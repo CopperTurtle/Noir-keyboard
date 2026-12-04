@@ -237,3 +237,15 @@ Next: test 3, `noir color 0 0 255 --apply` (Custom mode, every key blue). It che
 Action: `noir color 0 0 255 --apply`. This is a builder-made transaction, not a replay: begin, template table with mode `11`, a per-key frame with all 98 keys (0,0,255), commit.
 
 Result: no HID error; **all keys blue** (user: "Semua biru"). Status: CONFIRMED. The builder's Custom transaction works, and every one of the 98 matrix cells we write drives a lit key. Not yet proven: that each key sits at exactly its own cell (a swap of two keys is invisible with one colour). A per-column gradient test would check that.
+
+## 2026-12-04 — App Apply: "rainbow" record turned keys black (WRITE, user)
+
+The user applied effects from the app. Breathe with a single colour and Custom worked. After Apply on other effects with the default colour, the keys went dark and stayed dark across modes.
+
+Cause (strong HYPOTHESIS): the app sent the default ("RAINBOW") as record flag `8` + RGB `0,0,0`. The firmware draws that as black. Flag 8 picks the record's RGB, not a rainbow. These app writes were not logged, because only the CLI logged.
+
+Fixes:
+- With the default colour selected, the app now keeps the vendor's own record for that effect (`noir_protocol::record` of the template) and changes only brightness and speed. The button is renamed DEFAULT.
+- `noir_device::send` itself now appends every write to `writes.log`, so app writes are logged too.
+
+How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.

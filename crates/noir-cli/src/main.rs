@@ -138,8 +138,7 @@ fn send(t: &Transaction, apply: bool) -> ExitCode {
     }
     let result = hidapi::HidApi::new()
         .map_err(noir_device::SendError::Hid)
-        .and_then(|api| noir_device::send(&api, t));
-    log_write(t, &result);
+        .and_then(|api| noir_device::send(&api, t)); // send() also appends to writes.log
     match result {
         Ok(()) => {
             println!("Sent. Check the keyboard and record the result in docs/findings-log.md.");
@@ -149,47 +148,5 @@ fn send(t: &Transaction, apply: bool) -> ExitCode {
             eprintln!("error: not sent: {e}");
             ExitCode::FAILURE
         }
-    }
-}
-
-/// Appends every attempted write to %LOCALAPPDATA%\noir\writes.log (unix time, result, hex).
-fn log_write(t: &Transaction, result: &Result<(), noir_device::SendError>) {
-    let Some(dir) =
-        std::env::var_os("LOCALAPPDATA").map(|d| std::path::PathBuf::from(d).join("noir"))
-    else {
-        return;
-    };
-    let _ = std::fs::create_dir_all(&dir);
-    let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
-    let status = match result {
-        Ok(()) => "sent".to_string(),
-        Err(e) => format!("failed: {e}"),
-    };
-    let mut line = format!(
-        "{secs} {status}
-"
-    );
-    for s in &t.0 {
-        line += &match s {
-            Step::Feature(f) => format!(
-                "feature {}
-",
-                hex(f)
-            ),
-            Step::Output(o) => format!(
-                "output {}
-",
-                hex(o)
-            ),
-        };
-    }
-    if let Ok(mut f) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(dir.join("writes.log"))
-    {
-        let _ = std::io::Write::write_all(&mut f, line.as_bytes());
     }
 }

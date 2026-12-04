@@ -279,6 +279,18 @@ pub fn set_record(table: &mut [u8; TABLE], effect: u8, r: Record) {
     ]);
 }
 
+/// Reads the record of `effect` (1..=16) from a table, e.g. the vendor's own from [`template_table`].
+pub fn record(table: &[u8; TABLE], effect: u8) -> Record {
+    assert!((1..=16).contains(&effect), "effect {effect} has no record");
+    let o = 48 + (effect as usize - 1) * 8;
+    Record {
+        flag: table[o],
+        brightness: table[o + 1],
+        speed: table[o + 2],
+        rgb: [table[o + 3], table[o + 4], table[o + 5]],
+    }
+}
+
 /// Builds the full apply: begin, table with `mode` selected, the per-key frame when `mode` is
 /// Custom, commit.
 pub fn apply(mode: u8, mut table: [u8; TABLE], frame: Option<&[u8; FRAME]>) -> Transaction {
@@ -452,6 +464,28 @@ mod tests {
         assert_eq!((first[1 + 2], first[1 + 3]), (0, 2));
         assert_eq!(first[1 + 56..1 + 62], [8, 3, 5, 0, 0, 0]); // record 2 at 48 + 8
         assert_eq!(vendor_effect(0, Some(r)), apply(0, template_table(), None)); // Off: no record
+    }
+
+    #[test]
+    fn record_reads_back_what_set_record_wrote() {
+        let mut t = template_table();
+        assert_eq!(
+            record(&t, 2),
+            Record {
+                flag: 7,
+                brightness: 6,
+                speed: 2,
+                rgb: [254, 156, 110]
+            }
+        ); // Breathe, from the capture
+        let r = Record {
+            flag: 7,
+            brightness: 1,
+            speed: 4,
+            rgb: [9, 8, 7],
+        };
+        set_record(&mut t, 16, r);
+        assert_eq!(record(&t, 16), r);
     }
 
     #[test]

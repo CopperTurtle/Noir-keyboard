@@ -114,6 +114,12 @@ pub fn send(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), 
     if !t.is_allowed() {
         return Err(SendError::NotAllowed);
     }
+    let r = send_steps(api, t);
+    log_write(t, &r);
+    r
+}
+
+fn send_steps(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), SendError> {
     let iface = list(api)
         .into_iter()
         .find(Interface::is_config)
@@ -134,6 +140,44 @@ pub fn send(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), 
         }
     }
     Ok(())
+}
+
+/// Appends every write attempt to %LOCALAPPDATA%\noir\writes.log: unix time, result, then each
+/// step in hex. Logging problems never block a write.
+fn log_write(t: &noir_protocol::Transaction, result: &Result<(), SendError>) {
+    let Some(dir) =
+        std::env::var_os("LOCALAPPDATA").map(|d| std::path::PathBuf::from(d).join("noir"))
+    else {
+        return;
+    };
+    let hex = |b: &[u8]| {
+        b.iter()
+            .map(|x| format!("{x:02X}"))
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let status = match result {
+        Ok(()) => "sent".to_string(),
+        Err(e) => format!("failed: {e}"),
+    };
+    let mut text = format!("{secs} {status}\n");
+    for s in &t.0 {
+        text += &match s {
+            noir_protocol::Step::Feature(f) => format!("feature {}\n", hex(f)),
+            noir_protocol::Step::Output(o) => format!("output {}\n", hex(o)),
+        };
+    }
+    let _ = std::fs::create_dir_all(&dir);
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("writes.log"))
+    {
+        let _ = std::io::Write::write_all(&mut f, text.as_bytes());
+    }
 }
 
 #[cfg(test)]

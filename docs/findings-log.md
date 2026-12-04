@@ -270,3 +270,4 @@ How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
 - `noir stream-test --apply`: gradient apply, then `CUSTOM_FRAME_HEADER` + 7 outputs + `COMMIT` (green), then the same in blue.
 - User saw the keys end blue. So in Custom mode the vendor's tail (frame + commit) is enough; begin and table are not needed per frame.
 - Still open: does commit `08` write flash (replug test)?
+- Replug (USB out 3 s, back in): keys still blue. The setting survives an unplug. HYPOTHESIS: commit saves to flash, or the keyboard's battery keeps RAM alive while unplugged. Check with the power switch off/on.

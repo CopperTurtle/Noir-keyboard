@@ -308,7 +308,10 @@ fn pixel(e: Effect, p: &Params, t: f32, i: usize, x: f32, y: f32, custom: Option
                 .audio
                 .unwrap_or_else(|| 0.55 + 0.3 * (t * 2.3).sin() * (t * 0.7).cos());
             let row = ((1.0 - y) * 6.0).floor(); // 0 = bottom row
-            mul(base(1.0 - y), (row < level * 6.0) as u8 as f32)
+            // Rainbow: every lit key takes a new random colour about 8 times a second, as the
+            // keyboard does (user, 2026-12-04). Single colour: that colour.
+            let slot = (t * 8.0) as u32;
+            mul(base(hash(i, slot)), (row < level * 6.0) as u8 as f32)
         }
         Effect::Custom => custom.map_or([0.0; 3], rgbf),
         Effect::Aurora => {

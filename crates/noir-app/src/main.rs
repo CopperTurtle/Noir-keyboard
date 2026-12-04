@@ -366,6 +366,21 @@ impl App {
                     Color32::from_rgb(c[0], c[1], c[2]).gamma_multiply(0.9),
                 );
             }
+            // Light bar: strip on the case's top edge, above the top-right keys (Home..PgDn).
+            // shortcut: position from the user's description, not measured from the photo.
+            let bar = noir_effects::render_bar(l.bar, &l.bar_params, t, 24);
+            let (x0, x1) = (718.0, self.board.width - 16.0);
+            let seg = (x1 - x0) / bar.len() as f32;
+            for (i, c) in bar.iter().enumerate() {
+                p.rect_filled(
+                    Rect::from_min_size(
+                        Pos2::new(x0 + i as f32 * seg, 5.0) + o,
+                        Vec2::new(seg - 1.0, 6.0),
+                    ),
+                    CornerRadius::same(2),
+                    Color32::from_rgb(c[0], c[1], c[2]),
+                );
+            }
         }
         for (i, k) in self.board.keys.iter().enumerate() {
             let r = kr(k);

@@ -145,3 +145,18 @@ HYPOTHESIS (not proven):
 - The NULL OVERLAPPED on a handle opened with `FILE_FLAG_OVERLAPPED` is undefined behaviour. It could be part of the launch hang.
 
 Next (read-only): find who writes `0x51A878..0x51ABB8` and `0x51F650` and what calls `0x443DA0`. Map the feature `buf[1]` opcodes (01/06/08/0E) to UI actions. No packet may be replayed until then.
+
+## 2026-12-04 — Static analysis pass 3: lighting and keymap senders mapped (read-only, offline)
+
+Keyboard not connected; disassembly only (`dumpbin`, scripts in session scratchpad). Full write-up: `docs/protocol.md`.
+
+- Per-key colour upload decoded (HYPOTHESIS, strong). `0x443DA0` sends header `00 01 00 00 00 00 2C 00 14`, then a 396-byte frame of B, G, R planes over a 6×22 LED matrix, as 7 output reports. The source is `lightCus.json` (`R`/`G`/`B` order traced in loader `0x48A6F0`). All 98 key positions agree across the 3 planes.
+- `01` behaves as "write block": header byte 6 is a start page in 64-byte units.
+- Keymap senders identified (`0x44D870`, `0x454DF0`, pages `08..17`) by their `"06 %x 00 E0..E7"` modifier format strings. Not to be sent.
+- Opcode `08` senders (`0x483CF0`, `0x484190`) open a progress-bar dialog, so they may be a reset or firmware step. Marked never-send.
+- Effect table `0x445A30`: 8-byte records ending `5A A5`, built from `light.json` fields.
+- Vendor `lightCus.json` is all black (0/98 keys set). Active `light.json` effect is 16: colour `128,255,0`, brightness 6, speed 2.
+
+Code: new crate `noir-protocol` (pure, unit-tested `custom_frame` / `output_reports` / `lightcus_from_json`) and `noir profile <lightCus.json>` (dry run, prints hex, no send path).
+
+Next (needs the keyboard): confirm the per-key frame with a USB capture of the vendor app, if it ever runs. Otherwise send one user-approved test (all keys one colour, after a profile backup) and watch the result.

@@ -12,3 +12,4 @@ path = "src/main.rs"
 [dependencies]
 hidapi.workspace = true
 noir-device.workspace = true
+noir-protocol.workspace = true

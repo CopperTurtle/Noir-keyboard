@@ -1,0 +1,9 @@
+[package]
+name = "noir-protocol"
+description = "Pure packet builders for the Noir x Yunzii IF98 Pro (formats: docs/protocol.md). No I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = "1"

@@ -1,4 +1,6 @@
-//! `noir list [--descriptors]`: show the keyboard's HID interfaces. Read-only: nothing is sent to the device.
+//! `noir list [--descriptors]`: show the keyboard's HID interfaces.
+//! `noir profile <lightCus.json>`: dry run, print the packets a per-key colour upload would use.
+//! Nothing in this binary sends anything to the device.
 
 use std::process::ExitCode;
 
@@ -19,8 +21,9 @@ fn main() -> ExitCode {
     {
         ["list"] => list(false),
         ["list", "--descriptors"] => list(true),
+        ["profile", path] => profile(path),
         _ => {
-            eprintln!("usage: noir list [--descriptors]");
+            eprintln!("usage: noir list [--descriptors] | noir profile <lightCus.json>");
             ExitCode::from(2)
         }
     }
@@ -61,6 +64,38 @@ fn list(descriptors: bool) -> ExitCode {
                 Err(e) => println!("    descriptor: unavailable ({e})"),
             }
         }
+    }
+    ExitCode::SUCCESS
+}
+
+/// Dry run only: builds the per-key colour packets from a vendor `lightCus.json` and prints them.
+/// The format is a HYPOTHESIS (docs/protocol.md); there is no send path.
+fn profile(path: &str) -> ExitCode {
+    let text = match std::fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) => {
+            eprintln!("error: {path}: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let rgb = match noir_protocol::lightcus_from_json(&text) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("error: {path}: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let lit = rgb.iter().filter(|c| **c != [0, 0, 0]).count();
+    println!(
+        "DRY RUN, nothing sent. {lit}/{} keys non-black. Format: HYPOTHESIS (docs/protocol.md)",
+        rgb.len()
+    );
+    println!("feature  {}", hex(&noir_protocol::CUSTOM_FRAME_HEADER));
+    for (i, r) in noir_protocol::output_reports(&noir_protocol::custom_frame(&rgb))
+        .iter()
+        .enumerate()
+    {
+        println!("output{i}  {}", hex(r));
     }
     ExitCode::SUCCESS
 }

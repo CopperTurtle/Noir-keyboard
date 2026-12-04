@@ -1933,6 +1933,7 @@ version = "0.1.0"
 dependencies = [
  "hidapi",
  "noir-device",
+ "noir-protocol",
 ]
 
 [[package]]
@@ -1940,6 +1941,13 @@ name = "noir-device"
 version = "0.1.0"
 dependencies = [
  "hidapi",
+]
+
+[[package]]
+name = "noir-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

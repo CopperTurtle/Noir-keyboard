@@ -4,7 +4,7 @@
 //! - `noir color <R> <G> <B> [--apply]`: Custom mode, every key one colour.
 //! - `noir gradient [--apply]`: Custom mode, red to blue left to right, more green lower down
 //!   (checks that every key sits at its real row/column).
-//! - `noir stream-test [--apply]`: gradient apply (Custom mode), then green and blue frames alone,
+//! - `noir stream-test [--apply]`: gradient apply (Custom mode), then green and blue frame + commit,
 //!   3 s apart (does a bare frame update the LEDs? docs/prd.md P5).
 //! - `noir profile <lightCus.json> [--apply]`: Custom mode from a vendor per-key profile.
 //! - `noir replay <capture.txt> [--apply]`: resend a captured vendor apply byte for byte.
@@ -71,12 +71,12 @@ fn rgb(r: &str, g: &str, b: &str) -> Result<[u8; 3], String> {
     }
 }
 
-/// Gradient full apply, then two bare frames. One confirmation for the whole sequence.
+/// Gradient full apply, then two frame + commit steps. One confirmation for the whole sequence.
 fn stream_test(apply: bool) -> ExitCode {
     let steps = [
         noir_protocol::custom_colors(&gradient()),
-        noir_protocol::frame_only(&[[0, 255, 0]; noir_protocol::KEYS]),
-        noir_protocol::frame_only(&[[0, 0, 255]; noir_protocol::KEYS]),
+        noir_protocol::frame_commit(&[[0, 255, 0]; noir_protocol::KEYS]),
+        noir_protocol::frame_commit(&[[0, 0, 255]; noir_protocol::KEYS]),
     ];
     for t in &steps {
         print(t);

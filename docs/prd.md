@@ -61,8 +61,8 @@ Each phase has an exit criterion. A phase is done only when its exit criterion i
 | **P1 Protocol discovery (static)** | Decode the vendor app's packets from `Driver.exe`, since the app hangs and cannot be captured | no | `protocol.md` has a HYPOTHESIS entry for per-key colour, effect table, and every opcode the app sends, with never-send list | **in progress**: per-key frame done; effect table partly; opcodes `0E`, `06`, page 0 unknown |
 | **P2 Safety tooling** | One gated write path (R2): allowlist in `noir-protocol`, `send` in `noir-device`, dry run / `--apply` / typed confirm in `noir-cli`, hex log | no | Unit tests prove non-allowlisted packets cannot be sent; dry run prints exact bytes | **done** 2026-12-04 |
 | **P3 First confirmed write** | One user-approved test: all keys one colour via the per-key frame. Then static colour, brightness, effect select | **yes** | At least one lighting packet CONFIRMED in `protocol.md`; recovery noted (Fn combo or vendor reset) | blocked on device |
-| **P4 Lighting in the app** | Lighting screen sends colour / effect / per-key edits through the P2 path; device thread; reconnect (R1, R3-R5) | yes for test | Change colour from the GUI; unplug and replug without crash | not started |
-| **P5 Custom effects** | `noir-effects`: `frame(t) -> [Rgb; 98]`, streaming with throttle (R6) | yes for test | 3 new effects run 30 min without a stall | not started |
+| **P4 Lighting in the app** | Lighting screen sends colour / effect / per-key edits through the P2 path; device thread; reconnect (R1, R3-R5) | yes for test | Change colour from the GUI; unplug and replug without crash | **preview done** 2026-12-04: Lighting screen has all vendor controls (18 effects, brightness 0-6, speed 0-5, direction, rainbow / single colour, per-key paint, light bar 6 modes), animated preview; Apply locked until P3 |
+| **P5 Custom effects** | `noir-effects`: `frame(t) -> [Rgb; 98]`, streaming with throttle (R6) | yes for test | 3 new effects run 30 min without a stall | **engine done** 2026-12-04 (`noir-effects`: Aurora, Plasma, Fire, Matrix rain, Ocean, Heartbeat, Comet, preview only); streaming waits for P3 |
 | **P6 Keymap, safe side** | Host-side remap (R7). Static analysis of keymap read; read-only dump + backup (R8) | partly | Host remap works and turns off on exit; full keymap backup file exists | not started |
 | **P7 Onboard keymap write** | One harmless key, Key Mapping Safety Protocol in full (R9) | yes | Write, read-back and restore verified 3 times | not started |
 | **P8 Extras** | Other lights (R10), tray / autostart (R11) | yes | per feature | not started |
@@ -75,7 +75,7 @@ Phases that need the device can be prepared offline: write the code, keep it dry
 
 Updated: 2026-12-04.
 
-- **Phase:** P3 in progress (first device write done).
+- **Phase:** P3 in progress (first device write done). P4 / P5 UI and engine built ahead as preview only.
 - **Last done:** P3 test 1. The per-key frame alone was sent, with no HID error and no visible change. Static analysis then showed that the vendor app always sends a 4-step "apply" transaction (`0E` begin, effect table, per-key frame if mode 17, `08` commit). See `protocol.md` "Apply transaction".
 - **Next task:** pick a path.
   - (a) Get the vendor app running and capture one real apply. This gives CONFIRMED packets and is preferred. The app hangs on launch; the cause is unknown.

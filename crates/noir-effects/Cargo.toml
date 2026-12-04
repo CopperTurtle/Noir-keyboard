@@ -1,0 +1,8 @@
+[package]
+name = "noir-effects"
+description = "Effect engine for the Noir x Yunzii IF98 Pro: render(effect, params, t) -> colour per key. No I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

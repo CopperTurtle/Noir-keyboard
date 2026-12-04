@@ -36,9 +36,10 @@ Phase P1 (protocol discovery) finishing, P2 (gated write path) next. Wired USB o
 crates/
   noir-device/     # read-only HID discovery (done); I/O, reconnect, throttling later
   noir-protocol/   # pure packet builders (per-key colour frame, HYPOTHESIS)
+  noir-effects/    # effect engine: vendor effect previews + Noir effects (pure)
   noir-cli/        # `noir list [--descriptors]`, `noir profile <lightCus.json>` (dry run)
   noir-app/        # egui GUI shell
-  (planned) noir-effects/, noir-keymap/
+  (planned) noir-keymap/
 design/            # FigCraft design, assets generator, previews
 tools/             # keytest.py; capture diff / pcap parsers later
 ```

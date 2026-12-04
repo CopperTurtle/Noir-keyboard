@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/noir-device", "crates/noir-protocol", "crates/noir-cli", "crates/noir-app"]
+members = ["crates/noir-device", "crates/noir-protocol", "crates/noir-effects", "crates/noir-cli", "crates/noir-app"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,3 +12,4 @@ license = "MIT OR Apache-2.0"
 hidapi = { version = "2", default-features = false, features = ["windows-native"] }
 noir-device = { path = "crates/noir-device" }
 noir-protocol = { path = "crates/noir-protocol" }
+noir-effects = { path = "crates/noir-effects" }

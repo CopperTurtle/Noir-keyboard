@@ -1,10 +1,12 @@
 //! Noir app shell: title bar, rail, Lighting / Keymap / Device screens (docs/design.md).
-//! Read-only: nothing here writes to the keyboard.
+//! Read-only: nothing here writes to the keyboard. Lighting is a live preview; Apply stays locked
+//! until the lighting packets are CONFIRMED (docs/prd.md, P3).
 #![windows_subsystem = "windows"]
 
 use eframe::egui::{
     self, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, Stroke, StrokeKind, Vec2,
 };
+use noir_effects::{BarEffect, Effect, Led, Params, Rgb, Source};
 
 mod theme {
     use eframe::egui::Color32;
@@ -61,7 +63,34 @@ struct App {
     device: Option<Result<Vec<noir_device::Interface>, String>>,
     /// `--screenshot <png>`: render a few frames, save the window to this file, quit (visual checks).
     screenshot: Option<(String, u32)>,
+    light: Lighting,
 }
+
+/// Lighting screen state. Same knobs as the vendor app (type, brightness, speed, direction, colour,
+/// per-key custom colours, light bar), plus the Noir effects.
+struct Lighting {
+    effect: Effect,
+    params: Params,
+    /// LED positions, one per board key (same order as `Board::keys`).
+    leds: Vec<Led>,
+    /// Custom mode colours, one per board key.
+    custom: Vec<Rgb>,
+    brush: Rgb,
+    bar: BarEffect,
+    bar_params: Params,
+}
+
+/// Colour swatches offered next to the picker.
+const PRESETS: [Rgb; 8] = [
+    [255, 0, 0],
+    [255, 120, 0],
+    [255, 230, 0],
+    [0, 255, 70],
+    [0, 220, 255],
+    [30, 60, 255],
+    [190, 40, 255],
+    [255, 255, 255],
+];
 
 impl App {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
@@ -85,12 +114,38 @@ impl App {
             Some("device") => Screen::Device,
             _ => Screen::Lighting,
         };
+        let leds = board
+            .keys
+            .iter()
+            .map(|k| Led {
+                x: (k.x + k.w / 2.0) / board.width,
+                y: (k.y + k.h / 2.0) / board.height,
+            })
+            .collect();
+        // `--effect aurora` picks an effect by name (lower case, no spaces), for screenshots.
+        let effect = arg("--effect")
+            .and_then(|n| {
+                Effect::ALL
+                    .into_iter()
+                    .find(|e| e.name().to_lowercase().replace(' ', "") == n)
+            })
+            .unwrap_or(Effect::Static);
+        let n = board.keys.len();
         Self {
             screen,
-            board,
             selected: (screen == Screen::Keymap).then_some(14), // k15, as in the design
             device: None,
             screenshot: arg("--screenshot").map(|p| (p, 0)),
+            light: Lighting {
+                effect,
+                params: Params::default(),
+                leds,
+                custom: vec![[0, 0, 0]; n],
+                brush: [255, 0, 0],
+                bar: BarEffect::Ambilight,
+                bar_params: Params::default(),
+            },
+            board,
         }
     }
 }
@@ -176,7 +231,14 @@ impl eframe::App for App {
             ui.label(egui::RichText::new(sub).font(mono(11.0)).color(SAGE));
             ui.add_space(12.0);
             match self.screen {
-                Screen::Lighting => self.keyboard(ui, true),
+                Screen::Lighting => {
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        self.keyboard(ui, true);
+                        ui.add_space(14.0);
+                        self.lighting_controls(ui);
+                    });
+                    ui.ctx().request_repaint(); // animated preview
+                }
                 Screen::Keymap => self.keyboard(ui, false),
                 Screen::Device => self.device(ui),
             }
@@ -273,7 +335,7 @@ impl App {
     /// Top-down board. Lighting: each key's LED glows around its cap. Keymap: click selects a key.
     fn keyboard(&mut self, ui: &mut egui::Ui, lit: bool) {
         let size = Vec2::new(self.board.width, self.board.height);
-        let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+        let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
         let o = rect.min.to_vec2();
         let p = ui.painter();
         p.rect(
@@ -285,14 +347,17 @@ impl App {
         );
         let kr = |k: &Key| Rect::from_min_size(Pos2::new(k.x, k.y) + o, Vec2::new(k.w, k.h));
         if lit {
-            for k in &self.board.keys {
-                // shortcut: solid soft glow; the design's 3 px halftone glow comes with the effect engine
+            let l = &self.light;
+            let t = ui.input(|i| i.time) as f32;
+            let colors = noir_effects::render(l.effect, &l.params, t, &l.leds, &l.custom);
+            for (k, c) in self.board.keys.iter().zip(&colors) {
+                // shortcut: solid soft glow; the design's 3 px halftone glow is not drawn yet
                 p.rect_filled(
                     kr(k)
                         .expand2(Vec2::new(3.0, 2.0))
                         .translate(Vec2::new(0.0, 2.0)),
                     CornerRadius::same(5),
-                    led(k, self.board.width).gamma_multiply(0.85),
+                    Color32::from_rgb(c[0], c[1], c[2]).gamma_multiply(0.9),
                 );
             }
         }
@@ -376,8 +441,16 @@ impl App {
                 );
             }
         }
-        if let (false, Some(pos)) = (lit, resp.interact_pointer_pos().filter(|_| resp.clicked())) {
-            self.selected = self.board.keys.iter().position(|k| kr(k).contains(pos));
+        let clicked = resp
+            .interact_pointer_pos()
+            .filter(|_| resp.clicked() || (lit && resp.dragged()))
+            .and_then(|pos| self.board.keys.iter().position(|k| kr(k).contains(pos)));
+        match (lit, clicked) {
+            (false, _) if resp.clicked() => self.selected = clicked,
+            (true, Some(i)) if self.light.effect == Effect::Custom => {
+                self.light.custom[i] = self.light.brush; // paint, drag to paint several keys
+            }
+            _ => {}
         }
         if !lit {
             ui.add_space(12.0);
@@ -438,10 +511,187 @@ impl App {
     }
 }
 
-/// LED colour of a key for the static rainbow preview (blue left -> red right), as in docs/design.md.
-fn led(k: &Key, board_w: f32) -> Color32 {
-    let hue = 0.6 * (1.0 - (k.x + k.w / 2.0) / board_w);
-    egui::ecolor::Hsva::new(hue, 0.85, 1.0, 1.0).into()
+impl App {
+    /// Effect list, parameters, colour, custom brush, light bar, and the locked Apply button.
+    fn lighting_controls(&mut self, ui: &mut egui::Ui) {
+        let l = &mut self.light;
+        let w = self.board.width;
+        ui.set_max_width(w);
+        heading(ui, "KEYBOARD EFFECT · BUILT INTO THE FIRMWARE");
+        effect_buttons(ui, &mut l.effect, |e| {
+            matches!(e.source(), Source::Vendor { .. })
+        });
+        ui.add_space(6.0);
+        heading(ui, "NOIR EFFECTS · COMPUTED ON THIS PC, STREAMED PER KEY");
+        effect_buttons(ui, &mut l.effect, |e| e.source() == Source::Noir);
+        ui.add_space(10.0);
+
+        ui.horizontal(|ui| {
+            params_row(ui, &mut l.params, "kb");
+        });
+        ui.add_space(6.0);
+        if l.effect == Effect::Custom {
+            ui.horizontal(|ui| {
+                label(ui, "BRUSH");
+                egui::color_picker::color_edit_button_srgb(ui, &mut l.brush);
+                swatches(ui, &mut l.brush);
+                if ui.button(mono_text("FILL ALL")).clicked() {
+                    l.custom.fill(l.brush);
+                }
+                if ui.button(mono_text("CLEAR")).clicked() {
+                    l.custom.fill([0, 0, 0]);
+                }
+                label(ui, "CLICK OR DRAG ON KEYS TO PAINT");
+            });
+        } else if l.effect.uses_color() {
+            color_row(ui, &mut l.params, "kb");
+        }
+
+        ui.add_space(14.0);
+        heading(ui, "LIGHT BAR · TOP RIGHT");
+        ui.horizontal_wrapped(|ui| {
+            for b in BarEffect::ALL {
+                if ui
+                    .selectable_label(l.bar == b, mono_text(&b.name().to_uppercase()))
+                    .clicked()
+                {
+                    l.bar = b;
+                }
+            }
+        });
+        let t = ui.input(|i| i.time) as f32;
+        let bar = noir_effects::render_bar(l.bar, &l.bar_params, t, 24);
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(w.min(420.0), 14.0), egui::Sense::hover());
+        let seg = rect.width() / bar.len() as f32;
+        let p = ui.painter();
+        p.rect_filled(rect, CornerRadius::same(7), CASE_EDGE);
+        for (i, c) in bar.iter().enumerate() {
+            let r = Rect::from_min_size(
+                rect.min + Vec2::new(i as f32 * seg + 1.0, 3.0),
+                Vec2::new(seg - 2.0, 8.0),
+            );
+            p.rect_filled(
+                r,
+                CornerRadius::same(2),
+                Color32::from_rgb(c[0], c[1], c[2]),
+            );
+        }
+        ui.add_space(4.0);
+        ui.horizontal(|ui| params_row(ui, &mut l.bar_params, "bar"));
+        if l.bar != BarEffect::Off {
+            color_row(ui, &mut l.bar_params, "bar");
+        }
+
+        ui.add_space(16.0);
+        ui.horizontal(|ui| {
+            ui.add_enabled(false, egui::Button::new(mono_text("APPLY TO KEYBOARD")));
+            label(
+                ui,
+                "LOCKED · LIGHTING PACKETS NOT CONFIRMED YET (docs/prd.md P3). PREVIEW ONLY.",
+            );
+        });
+        ui.add_space(16.0);
+    }
+}
+
+fn mono_text(s: &str) -> egui::RichText {
+    egui::RichText::new(s).font(mono(11.0))
+}
+
+fn label(ui: &mut egui::Ui, s: &str) {
+    ui.label(egui::RichText::new(s).font(mono(11.0)).color(SAGE));
+}
+
+fn heading(ui: &mut egui::Ui, s: &str) {
+    ui.label(egui::RichText::new(s).font(mono(11.0)).color(BONE).strong());
+    ui.add_space(2.0);
+}
+
+fn effect_buttons(ui: &mut egui::Ui, current: &mut Effect, keep: impl Fn(Effect) -> bool) {
+    ui.horizontal_wrapped(|ui| {
+        for e in Effect::ALL.into_iter().filter(|e| keep(*e)) {
+            if ui
+                .selectable_label(*current == e, mono_text(&e.name().to_uppercase()))
+                .clicked()
+            {
+                *current = e;
+            }
+        }
+    });
+}
+
+/// Brightness, speed and direction, with the vendor ranges.
+fn params_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
+    ui.push_id(id, |ui| {
+        label(ui, "BRIGHTNESS");
+        ui.add(egui::Slider::new(
+            &mut p.brightness,
+            0..=noir_effects::MAX_BRIGHTNESS,
+        ));
+        ui.add_space(12.0);
+        label(ui, "SPEED");
+        ui.add(egui::Slider::new(&mut p.speed, 0..=noir_effects::MAX_SPEED));
+        ui.add_space(12.0);
+        label(ui, "DIRECTION");
+        ui.selectable_value(&mut p.reverse, false, mono_text("L → R"));
+        ui.selectable_value(&mut p.reverse, true, mono_text("R → L"));
+    });
+}
+
+/// Rainbow ("Chromatogram" in the vendor app) or one colour.
+fn color_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
+    ui.push_id(id, |ui| {
+        ui.horizontal(|ui| {
+            label(ui, "COLOUR");
+            if ui
+                .selectable_label(p.color.is_none(), mono_text("RAINBOW"))
+                .clicked()
+            {
+                p.color = None;
+            }
+            let mut c = p.color.unwrap_or([255, 0, 0]);
+            if ui
+                .selectable_label(p.color.is_some(), mono_text("SINGLE"))
+                .clicked()
+            {
+                p.color = Some(c);
+            }
+            if p.color.is_some() {
+                if egui::color_picker::color_edit_button_srgb(ui, &mut c).changed() {
+                    p.color = Some(c);
+                }
+                if swatches(ui, &mut c) {
+                    p.color = Some(c);
+                }
+            }
+        });
+    });
+}
+
+/// Preset colour chips; returns true when one was clicked.
+fn swatches(ui: &mut egui::Ui, c: &mut Rgb) -> bool {
+    let mut hit = false;
+    for s in PRESETS {
+        let (r, resp) = ui.allocate_exact_size(Vec2::splat(16.0), egui::Sense::click());
+        ui.painter().rect_filled(
+            r,
+            CornerRadius::same(2),
+            Color32::from_rgb(s[0], s[1], s[2]),
+        );
+        if *c == s {
+            ui.painter().rect_stroke(
+                r,
+                CornerRadius::same(2),
+                Stroke::new(1.5, PAPER),
+                StrokeKind::Outside,
+            );
+        }
+        if resp.clicked() {
+            *c = s;
+            hit = true;
+        }
+    }
+    hit
 }
 
 fn main() -> eframe::Result {

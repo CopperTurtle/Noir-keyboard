@@ -249,3 +249,4 @@ Fixes:
 - `noir_device::send` itself now appends every write to `writes.log`, so app writes are logged too.
 
 How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
+- Recovery (user): ALWAYS ON + SINGLE colour + Apply from the app brought the lights back. Status: CONFIRMED that the flag 7 + RGB record works for AlwaysOn too.

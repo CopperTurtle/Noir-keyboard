@@ -82,7 +82,7 @@ Updated: 2026-12-04.
   - The app's Apply is unlocked for vendor effects 0-16 (`vendor_effect`) and Custom (`custom_colors`). It sends on a worker thread through the allowlisted path.
 - **Next task:**
   1. User check: Apply from the app (Breathe, a single colour, Custom paint) and look at the keyboard.
-  2. The rainbow flag (8 + rgb 0) is a HYPOTHESIS; capture a vendor "Chromatogram" apply to confirm it.
+  2. Rainbow: flag 8 + rgb 0 = black (2026-12-04). The app keeps the vendor colour on DEFAULT. Capture a vendor "Chromatogram" apply to learn the real encoding.
   3. Light bar records and direction (`location`): capture one change each.
   4. Streaming test for Noir effects (P5): while in Custom mode, does the per-key frame alone (no begin/commit) update the LEDs? That would avoid a commit (possible flash write) per frame.
 - **Open questions:** does commit `08` save to flash? A per-column gradient test to prove each key's position.

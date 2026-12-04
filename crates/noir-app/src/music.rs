@@ -2,8 +2,13 @@
 //! `streaming` is on, sends the vendor's Musical audio packet every 64 ms
 //! (`noir_protocol::music_packet`). Runs on its own thread, so silence or a missing audio device
 //! never blocks the UI (the vendor app hangs there: docs/findings-log.md).
+//!
+//! SPECTRUM (default) sends 16 band levels, bass to treble, as the 16 audio frames, with auto gain
+//! and a falling-peak decay, so the firmware's bars read as a spectrum. RAW sends the first 16
+//! audio frames like the vendor app.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -13,17 +18,23 @@ pub struct Music {
     stop: Arc<AtomicBool>,
     /// Send packets to the keyboard (set after a Musical apply succeeded).
     pub streaming: Arc<AtomicBool>,
-    /// Audio level 0..1 as f32 bits, for the preview.
-    level: Arc<AtomicU32>,
+    /// Band levels 0..1, bass to treble, for the preview.
+    bands: Arc<Mutex<[f32; BANDS]>>,
+    /// true = send the spectrum, false = raw audio like the vendor.
+    pub spectrum: Arc<AtomicBool>,
     /// Last audio or USB error, empty when fine.
     pub error: Arc<Mutex<String>>,
 }
 
 impl Music {
-    pub fn level(&self) -> f32 {
-        f32::from_bits(self.level.load(Ordering::Relaxed))
+    pub fn bands(&self) -> [f32; BANDS] {
+        self.bands.lock().map(|b| *b).unwrap_or_default()
     }
 }
+
+pub const BANDS: usize = 16;
+/// Samples per spectrum (about 21 ms at 48 kHz).
+const WINDOW: usize = 1024;
 
 impl Drop for Music {
     fn drop(&mut self) {
@@ -36,14 +47,16 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
     let m = Music {
         stop: Arc::default(),
         streaming: Arc::default(),
-        level: Arc::default(),
+        bands: Arc::default(),
+        spectrum: Arc::new(AtomicBool::new(true)),
         error: Arc::default(),
     };
-    let (stop, streaming, level, error) = (
+    let (stop, streaming, error, bands_out, spectrum) = (
         m.stop.clone(),
         m.streaming.clone(),
-        m.level.clone(),
         m.error.clone(),
+        m.bands.clone(),
+        m.spectrum.clone(),
     );
     std::thread::spawn(move || {
         let set_err = |e: String| {
@@ -54,26 +67,37 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
         // Latest first 64 bytes of a loopback packet and when it arrived.
         let latest: Arc<Mutex<([u8; 64], Instant)>> =
             Arc::new(Mutex::new(([0; 64], Instant::now())));
+        // Recent mono samples for the spectrum.
+        let ring: Arc<Mutex<VecDeque<f32>>> = Arc::default();
+        let mut rate = 48_000f32;
         let stream = (|| -> Result<cpal::Stream, String> {
             let dev = cpal::default_host()
                 .default_output_device()
                 .ok_or("no audio output device")?;
             let cfg = dev.default_output_config().map_err(|e| e.to_string())?;
             let ch = cfg.channels() as usize;
+            rate = cfg.sample_rate() as f32;
             let config = cfg.config();
             // The vendor opens loopback as 16-bit PCM stereo 48 kHz (`0x473224`), so the keyboard
             // reads 16 stereo i16 frames. Convert whatever Windows gives to that.
             macro_rules! stream {
                 ($t:ty, $to_f32:expr) => {{
-                    let (l, lv) = (latest.clone(), level.clone());
+                    let (l, rg) = (latest.clone(), ring.clone());
                     dev.build_input_stream::<$t, _, _>(
                         config,
                         move |data: &[$t], _: &_| {
-                            if let Some((pcm, peak)) = pcm16(data.iter().map($to_f32), ch) {
+                            if let Ok(mut r) = rg.lock() {
+                                for f in data.chunks(ch.max(1)) {
+                                    let m = f.iter().map($to_f32).sum::<f32>() / f.len() as f32;
+                                    r.push_back(m);
+                                }
+                                let extra = r.len().saturating_sub(WINDOW);
+                                r.drain(..extra);
+                            }
+                            if let Some(pcm) = pcm16(data.iter().map($to_f32), ch) {
                                 if let Ok(mut g) = l.lock() {
                                     *g = (pcm, Instant::now());
                                 }
-                                lv.store(peak.to_bits(), Ordering::Relaxed);
                             }
                         },
                         |_| {},
@@ -100,6 +124,8 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
         };
         let api = hidapi::HidApi::new().ok();
         let mut dev: Option<hidapi::HidDevice> = None;
+        let mut shown = [0f32; BANDS];
+        let mut gain = 1e-3f32;
         while !stop.load(Ordering::Relaxed) {
             // Twice the vendor's rate (128 ms) for less lag; the packet is tiny and not saved.
             std::thread::sleep(Duration::from_millis(64));
@@ -107,10 +133,29 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
                 .lock()
                 .map(|g| *g)
                 .unwrap_or(([0; 64], Instant::now()));
-            if at.elapsed() > Duration::from_millis(300) {
-                // Loopback delivers nothing while the PC is silent: send silence, show 0.
+            let silent = at.elapsed() > Duration::from_millis(300);
+            if silent {
+                // Loopback delivers nothing while the PC is silent: send silence.
                 audio = [0; 64];
-                level.store(0f32.to_bits(), Ordering::Relaxed);
+                if let Ok(mut r) = ring.lock() {
+                    r.clear();
+                }
+            }
+            let samples: Vec<f32> = ring
+                .lock()
+                .map(|r| r.iter().copied().collect())
+                .unwrap_or_default();
+            let raw = spectrum_bands(&samples, rate);
+            gain = (gain * 0.995).max(raw.iter().copied().fold(1e-3, f32::max));
+            for (s, r) in shown.iter_mut().zip(raw) {
+                // Instant rise, slow fall: bars bounce on beats instead of flickering.
+                *s = (r / gain).powf(0.7).max(*s * 0.8);
+            }
+            if let Ok(mut b) = bands_out.lock() {
+                *b = shown;
+            }
+            if spectrum.load(Ordering::Relaxed) {
+                audio = encode_bands(&shown);
             }
             if !streaming.load(Ordering::Relaxed) {
                 dev = None; // release, so applies open it freely
@@ -140,12 +185,44 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
     m
 }
 
-/// First 16 frames as interleaved stereo i16 little-endian (64 bytes) and the peak level 0..1.
+/// Magnitude of 16 log-spaced bands, 60 Hz to 12 kHz (Goertzel on a Hann window).
+fn spectrum_bands(x: &[f32], rate: f32) -> [f32; BANDS] {
+    let mut out = [0f32; BANDS];
+    if x.len() < 64 {
+        return out;
+    }
+    let n = x.len() as f32;
+    for (k, o) in out.iter_mut().enumerate() {
+        let f = 60.0 * (12_000f32 / 60.0).powf(k as f32 / (BANDS - 1) as f32);
+        let c = 2.0 * (std::f32::consts::TAU * f / rate).cos();
+        let (mut s1, mut s2) = (0f32, 0f32);
+        for (i, v) in x.iter().enumerate() {
+            let w = 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / n).cos();
+            let s0 = v * w + c * s1 - s2;
+            s2 = s1;
+            s1 = s0;
+        }
+        *o = (s1 * s1 + s2 * s2 - c * s1 * s2).max(0.0).sqrt() / n;
+    }
+    out
+}
+
+/// Band levels 0..1 as 16 stereo i16 frames (both channels the same), the Musical packet layout.
+fn encode_bands(b: &[f32; BANDS]) -> [u8; 64] {
+    let mut out = [0u8; 64];
+    for (i, v) in b.iter().enumerate() {
+        let s = (v.clamp(0.0, 1.0) * 32767.0) as i16;
+        out[i * 4..i * 4 + 2].copy_from_slice(&s.to_le_bytes());
+        out[i * 4 + 2..i * 4 + 4].copy_from_slice(&s.to_le_bytes());
+    }
+    out
+}
+
+/// First 16 frames as interleaved stereo i16 little-endian (64 bytes).
 /// `None` when fewer than 16 frames arrived.
-fn pcm16(samples: impl Iterator<Item = f32>, channels: usize) -> Option<([u8; 64], f32)> {
+fn pcm16(samples: impl Iterator<Item = f32>, channels: usize) -> Option<[u8; 64]> {
     let ch = channels.max(1);
     let mut out = [0u8; 64];
-    let mut peak = 0f32;
     let mut frames = 0;
     let mut it = samples;
     while frames < 16 {
@@ -155,13 +232,12 @@ fn pcm16(samples: impl Iterator<Item = f32>, channels: usize) -> Option<([u8; 64
         }
         for c in 0..2 {
             let x = frame[c.min(ch - 1)].clamp(-1.0, 1.0); // mono: same sample twice
-            peak = peak.max(x.abs());
             let v = (x * 32767.0) as i16;
             out[frames * 4 + c * 2..frames * 4 + c * 2 + 2].copy_from_slice(&v.to_le_bytes());
         }
         frames += 1;
     }
-    Some((out, peak))
+    Some(out)
 }
 
 #[cfg(test)]
@@ -169,10 +245,24 @@ mod tests {
     #[test]
     fn pcm16_takes_16_stereo_frames() {
         let s = [0.5f32, -0.5, 1.0, 0.0].repeat(10); // 20 stereo frames
-        let (b, peak) = super::pcm16(s.into_iter(), 2).unwrap();
+        let b = super::pcm16(s.into_iter(), 2).unwrap();
         assert_eq!(&b[..4], &[0xFF, 0x3F, 0x01, 0xC0]); // 16383, -16383
         assert_eq!(&b[4..8], &[0xFF, 0x7F, 0, 0]);
-        assert_eq!(peak, 1.0);
         assert!(super::pcm16([0.1f32; 10].into_iter(), 2).is_none());
+    }
+
+    #[test]
+    fn spectrum_finds_a_bass_tone() {
+        let rate = 48_000.0;
+        let tone: Vec<f32> = (0..1024)
+            .map(|i| (std::f32::consts::TAU * 60.0 * i as f32 / rate).sin())
+            .collect();
+        let b = super::spectrum_bands(&tone, rate);
+        let top = (0..super::BANDS)
+            .max_by(|&i, &j| b[i].total_cmp(&b[j]))
+            .unwrap();
+        assert_eq!(top, 0, "{b:?}");
+        let e = super::encode_bands(&[1.0; super::BANDS]);
+        assert_eq!(&e[..4], &[0xFF, 0x7F, 0xFF, 0x7F]);
     }
 }

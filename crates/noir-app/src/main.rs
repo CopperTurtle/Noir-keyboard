@@ -724,8 +724,14 @@ fn params_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
         ui.add(egui::Slider::new(&mut p.speed, 0..=noir_effects::MAX_SPEED));
         ui.add_space(12.0);
         label(ui, "DIRECTION");
-        ui.selectable_value(&mut p.reverse, false, mono_text("L → R"));
-        ui.selectable_value(&mut p.reverse, true, mono_text("R → L"));
+        // The light bar is vertical, so its direction reads top/bottom.
+        let (fwd, back) = if id == "bar" {
+            ("TOP → BOTTOM", "BOTTOM → TOP")
+        } else {
+            ("L → R", "R → L")
+        };
+        ui.selectable_value(&mut p.reverse, false, mono_text(fwd));
+        ui.selectable_value(&mut p.reverse, true, mono_text(back));
     });
 }
 

@@ -366,16 +366,16 @@ impl App {
                     Color32::from_rgb(c[0], c[1], c[2]).gamma_multiply(0.9),
                 );
             }
-            // Light bar: strip on the case's top edge, above the top-right keys (Home..PgDn).
-            // shortcut: position from the user's description, not measured from the photo.
-            let bar = noir_effects::render_bar(l.bar, &l.bar_params, t, 24);
-            let (x0, x1) = (718.0, self.board.width - 16.0);
-            let seg = (x1 - x0) / bar.len() as f32;
+            // Light bar: vertical strip in the gap between Backspace and Num Lock, top to bottom
+            // (user's photo, 2026-12-04).
+            let bar = noir_effects::render_bar(l.bar, &l.bar_params, t, 12);
+            let (y0, y1) = (60.0, 114.0);
+            let seg = (y1 - y0) / bar.len() as f32;
             for (i, c) in bar.iter().enumerate() {
                 p.rect_filled(
                     Rect::from_min_size(
-                        Pos2::new(x0 + i as f32 * seg, 5.0) + o,
-                        Vec2::new(seg - 1.0, 6.0),
+                        Pos2::new(706.0, y0 + i as f32 * seg) + o,
+                        Vec2::new(7.0, seg - 1.0),
                     ),
                     CornerRadius::same(2),
                     Color32::from_rgb(c[0], c[1], c[2]),

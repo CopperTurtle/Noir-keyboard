@@ -59,33 +59,35 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
                 .default_output_device()
                 .ok_or("no audio output device")?;
             let cfg = dev.default_output_config().map_err(|e| e.to_string())?;
-            let (l, lv) = (latest.clone(), level.clone());
-            let f32_samples = cfg.sample_format() == cpal::SampleFormat::F32;
-            let s = dev
-                .build_input_stream_raw(
-                    cfg.config(),
-                    cfg.sample_format(),
-                    move |data: &cpal::Data, _: &_| {
-                        let b = data.bytes();
-                        if b.len() < 64 {
-                            return;
-                        }
-                        if let Ok(mut g) = l.lock() {
-                            g.0.copy_from_slice(&b[..64]);
-                            g.1 = Instant::now();
-                        }
-                        if f32_samples {
-                            let peak = b
-                                .chunks_exact(4)
-                                .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).abs())
-                                .fold(0.0f32, f32::max);
-                            lv.store(peak.min(1.0).to_bits(), Ordering::Relaxed);
-                        }
-                    },
-                    |_| {},
-                    None,
-                )
-                .map_err(|e| e.to_string())?;
+            let ch = cfg.channels() as usize;
+            let config = cfg.config();
+            // The vendor opens loopback as 16-bit PCM stereo 48 kHz (`0x473224`), so the keyboard
+            // reads 16 stereo i16 frames. Convert whatever Windows gives to that.
+            macro_rules! stream {
+                ($t:ty, $to_f32:expr) => {{
+                    let (l, lv) = (latest.clone(), level.clone());
+                    dev.build_input_stream::<$t, _, _>(
+                        config,
+                        move |data: &[$t], _: &_| {
+                            if let Some((pcm, peak)) = pcm16(data.iter().map($to_f32), ch) {
+                                if let Ok(mut g) = l.lock() {
+                                    *g = (pcm, Instant::now());
+                                }
+                                lv.store(peak.to_bits(), Ordering::Relaxed);
+                            }
+                        },
+                        |_| {},
+                        None,
+                    )
+                }};
+            }
+            let s = match cfg.sample_format() {
+                cpal::SampleFormat::F32 => stream!(f32, |x: &f32| *x),
+                cpal::SampleFormat::I16 => stream!(i16, |x: &i16| *x as f32 / 32768.0),
+                cpal::SampleFormat::I32 => stream!(i32, |x: &i32| *x as f32 / 2_147_483_648.0),
+                f => return Err(format!("unsupported sample format {f}")),
+            }
+            .map_err(|e| e.to_string())?;
             s.play().map_err(|e| e.to_string())?;
             Ok(s)
         })();
@@ -123,4 +125,41 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
         }
     });
     m
+}
+
+/// First 16 frames as interleaved stereo i16 little-endian (64 bytes) and the peak level 0..1.
+/// `None` when fewer than 16 frames arrived.
+fn pcm16(samples: impl Iterator<Item = f32>, channels: usize) -> Option<([u8; 64], f32)> {
+    let ch = channels.max(1);
+    let mut out = [0u8; 64];
+    let mut peak = 0f32;
+    let mut frames = 0;
+    let mut it = samples;
+    while frames < 16 {
+        let frame: Vec<f32> = it.by_ref().take(ch).collect();
+        if frame.len() < ch {
+            return None;
+        }
+        for c in 0..2 {
+            let x = frame[c.min(ch - 1)].clamp(-1.0, 1.0); // mono: same sample twice
+            peak = peak.max(x.abs());
+            let v = (x * 32767.0) as i16;
+            out[frames * 4 + c * 2..frames * 4 + c * 2 + 2].copy_from_slice(&v.to_le_bytes());
+        }
+        frames += 1;
+    }
+    Some((out, peak))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn pcm16_takes_16_stereo_frames() {
+        let s = [0.5f32, -0.5, 1.0, 0.0].repeat(10); // 20 stereo frames
+        let (b, peak) = super::pcm16(s.into_iter(), 2).unwrap();
+        assert_eq!(&b[..4], &[0xFF, 0x3F, 0x01, 0xC0]); // 16383, -16383
+        assert_eq!(&b[4..8], &[0xFF, 0x7F, 0, 0]);
+        assert_eq!(peak, 1.0);
+        assert!(super::pcm16([0.1f32; 10].into_iter(), 2).is_none());
+    }
 }

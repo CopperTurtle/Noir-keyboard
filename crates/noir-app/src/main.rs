@@ -578,7 +578,10 @@ impl App {
             matches!(e.source(), Source::Vendor { .. })
         });
         ui.add_space(6.0);
-        heading(ui, "NOIR EFFECTS · PREVIEW ONLY (KEYBOARD SAVES EVERY FRAME TO FLASH)");
+        heading(
+            ui,
+            "NOIR EFFECTS · PREVIEW ONLY (KEYBOARD SAVES EVERY FRAME TO FLASH)",
+        );
         effect_buttons(ui, &mut l.effect, |e| e.source() == Source::Noir);
         ui.add_space(10.0);
 

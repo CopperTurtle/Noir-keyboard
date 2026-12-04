@@ -231,3 +231,9 @@ Action: `noir replay captures/20261204-static-red.txt --apply` after the user's 
 Result: no HID error; **all keys turned static red** (user: "Semua merah"). Status: CONFIRMED. Our send path (hidapi `send_feature_report` with report ID `00`, then `write` of 65-byte outputs) drives the keyboard the same way the vendor app does. This is the first CONFIRMED write from our own code.
 
 Next: test 3, `noir color 0 0 255 --apply` (Custom mode, every key blue). It checks the per-key matrix positions beyond Esc.
+
+## 2026-12-04 — P3 test 3: Custom mode, all keys blue, built by noir-protocol (WRITE, user-approved) — SUCCESS
+
+Action: `noir color 0 0 255 --apply`. This is a builder-made transaction, not a replay: begin, template table with mode `11`, a per-key frame with all 98 keys (0,0,255), commit.
+
+Result: no HID error; **all keys blue** (user: "Semua biru"). Status: CONFIRMED. The builder's Custom transaction works, and every one of the 98 matrix cells we write drives a lit key. Not yet proven: that each key sits at exactly its own cell (a swap of two keys is invisible with one colour). A per-column gradient test would check that.

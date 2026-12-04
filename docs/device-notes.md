@@ -73,3 +73,10 @@ Reported by the user 2026-12-04. These are the recovery path for lighting tests.
 | right Fn + Up / Down | RGB brightness up / down |
 
 Not yet known: a hotkey for effect speed or colour, and the hardware factory-reset combo. These hotkeys do not touch the keymap.
+
+## Light bar (2026-12-04, user check)
+
+- Vertical strip in the gap between Backspace and Num Lock.
+- Right Fn + right Alt cycles 6 modes including off, the same set as the vendor app
+  (`Profiles/loglight.json` no1..no6: Off, Always on, Neon, Breathe, Ambilight, Marquee).
+- Animations can run top to bottom or bottom to top.

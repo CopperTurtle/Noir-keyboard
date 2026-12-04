@@ -569,7 +569,7 @@ impl App {
         }
 
         ui.add_space(14.0);
-        heading(ui, "LIGHT BAR · TOP RIGHT");
+        heading(ui, "LIGHT BAR · BESIDE BACKSPACE");
         ui.horizontal_wrapped(|ui| {
             for b in BarEffect::ALL {
                 if ui
@@ -632,6 +632,23 @@ impl App {
     /// The vendor-style apply for the current settings; `None` for Noir effects (not streamable yet).
     fn transaction(&self) -> Option<noir_protocol::Transaction> {
         let l = &self.light;
+        let table = noir_protocol::template_table();
+        // Colour: RAINBOW = flag 7 (Chromatogram), one colour = flag 8 + RGB, as the vendor sends
+        // (CONFIRMED, captures/20261204-lighting-bar.txt). Flag 7 keeps the vendor record's RGB,
+        // which effects without animation (AlwaysOn) show.
+        let rec = |p: &Params, v: noir_protocol::Record| noir_protocol::Record {
+            flag: if p.color.is_some() { 8 } else { 7 },
+            brightness: p.brightness,
+            speed: p.speed,
+            rgb: p.color.unwrap_or(v.rgb),
+        };
+        let bar_mode = BarEffect::ALL.iter().position(|b| *b == l.bar)? as u8;
+        let bar = noir_protocol::Bar {
+            mode: bar_mode,
+            record: (1..=5)
+                .contains(&bar_mode)
+                .then(|| rec(&l.bar_params, noir_protocol::bar_record(&table, bar_mode))),
+        };
         match l.effect.source() {
             Source::Vendor { index } if index == noir_protocol::MODE_CUSTOM => {
                 // Board order differs from the vendor's k1..k98 order: map by key id.
@@ -640,23 +657,19 @@ impl App {
                     let n: usize = k.id.trim_start_matches('k').parse().ok()?;
                     *rgb.get_mut(n.checked_sub(1)?)? = *c;
                 }
-                Some(noir_protocol::custom_colors(&rgb))
+                let frame = noir_protocol::custom_frame(&rgb);
+                Some(noir_protocol::lighting(
+                    index,
+                    None,
+                    Some(&frame),
+                    Some(bar),
+                ))
             }
             Source::Vendor { index } => {
-                let p = &l.params;
-                // Single colour: flag 7 + RGB (CONFIRMED with Breathe). "Rainbow" is not decoded:
-                // flag 8 + RGB 0 turned the keys black (2026-12-04), so keep the vendor's own colour
-                // for that effect and change only brightness and speed.
-                let vendor = (1..=16)
+                let record = (1..=16)
                     .contains(&index)
-                    .then(|| noir_protocol::record(&noir_protocol::template_table(), index));
-                let record = vendor.map(|v| noir_protocol::Record {
-                    flag: if p.color.is_some() { 7 } else { v.flag },
-                    brightness: p.brightness,
-                    speed: p.speed,
-                    rgb: p.color.unwrap_or(v.rgb),
-                });
-                Some(noir_protocol::vendor_effect(index, record))
+                    .then(|| rec(&l.params, noir_protocol::record(&table, index)));
+                Some(noir_protocol::lighting(index, record, None, Some(bar)))
             }
             Source::Noir => None,
         }
@@ -735,13 +748,13 @@ fn params_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
     });
 }
 
-/// DEFAULT keeps the vendor's own colour for the effect (preview draws a rainbow), or one colour.
+/// RAINBOW (vendor Chromatogram) or one colour.
 fn color_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
     ui.push_id(id, |ui| {
         ui.horizontal(|ui| {
             label(ui, "COLOUR");
             if ui
-                .selectable_label(p.color.is_none(), mono_text("DEFAULT"))
+                .selectable_label(p.color.is_none(), mono_text("RAINBOW"))
                 .clicked()
             {
                 p.color = None;

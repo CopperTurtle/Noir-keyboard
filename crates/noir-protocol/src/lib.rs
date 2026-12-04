@@ -254,7 +254,9 @@ pub fn template_table() -> [u8; TABLE] {
 }
 
 /// One effect's settings: `[flag, brightness, speed, R, G, B, 5A, A5]` (CONFIRMED).
-/// `flag` 7 = own RGB colour (`defcolorinde` 15), 8 = palette colour.
+/// `flag` 7 = Chromatogram/rainbow (`defcolorinde` 15), 8 = one colour, the RGB (CONFIRMED,
+/// captures/20261204-lighting-bar.txt: Rotate rainbow = 7, Rotate red = 8 + FF0000).
+/// Effects without animation (AlwaysOn) show the RGB with flag 7 too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Record {
     pub flag: u8,
@@ -291,6 +293,71 @@ pub fn record(table: &[u8; TABLE], effect: u8) -> Record {
     }
 }
 
+/// Light bar mode byte in the table: 0 Off, 1 Always on, 2 Neon, 3 Breathe, 4 Ambilight,
+/// 5 Marquee (CONFIRMED, captures/20261204-lighting-bar.txt).
+pub const BAR_MODE: usize = 11;
+/// Light bar record of mode `m` (1..=5) starts at `BAR_RECORDS + (m - 1) * 8`, same layout as
+/// [`Record`] (CONFIRMED for Always on and Marquee).
+pub const BAR_RECORDS: usize = 240;
+
+/// Light bar setting: `mode` 0..=5, its record replaced when given.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Bar {
+    pub mode: u8,
+    pub record: Option<Record>,
+}
+
+/// Writes the light bar mode and, for modes 1..=5, its record into the table.
+pub fn set_bar(table: &mut [u8; TABLE], bar: Bar) {
+    assert!(bar.mode <= 5, "light bar mode {} out of range", bar.mode);
+    table[BAR_MODE] = bar.mode;
+    if let (1..=5, Some(r)) = (bar.mode, bar.record) {
+        let o = BAR_RECORDS + (bar.mode as usize - 1) * 8;
+        table[o..o + 8].copy_from_slice(&[
+            r.flag,
+            r.brightness,
+            r.speed,
+            r.rgb[0],
+            r.rgb[1],
+            r.rgb[2],
+            0x5A,
+            0xA5,
+        ]);
+    }
+}
+
+/// Reads the light bar record of `mode` (1..=5).
+pub fn bar_record(table: &[u8; TABLE], mode: u8) -> Record {
+    assert!(
+        (1..=5).contains(&mode),
+        "light bar mode {mode} has no record"
+    );
+    let o = BAR_RECORDS + (mode as usize - 1) * 8;
+    Record {
+        flag: table[o],
+        brightness: table[o + 1],
+        speed: table[o + 2],
+        rgb: [table[o + 3], table[o + 4], table[o + 5]],
+    }
+}
+
+/// Keyboard effect `mode` (its record replaced when given, `frame` for Custom) plus the light bar.
+pub fn lighting(
+    mode: u8,
+    record: Option<Record>,
+    frame: Option<&[u8; FRAME]>,
+    bar: Option<Bar>,
+) -> Transaction {
+    let mut t = template_table();
+    if let (1..=16, Some(r)) = (mode, record) {
+        set_record(&mut t, mode, r);
+    }
+    if let Some(b) = bar {
+        set_bar(&mut t, b);
+    }
+    apply(mode, t, frame)
+}
+
 /// Builds the full apply: begin, table with `mode` selected, the per-key frame when `mode` is
 /// Custom, commit.
 pub fn apply(mode: u8, mut table: [u8; TABLE], frame: Option<&[u8; FRAME]>) -> Transaction {
@@ -323,7 +390,7 @@ pub fn static_color(rgb: [u8; 3], brightness: u8, speed: u8) -> Transaction {
         &mut t,
         1,
         Record {
-            flag: 7,
+            flag: 8,
             brightness,
             speed,
             rgb,
@@ -339,16 +406,12 @@ pub fn vendor_effect(mode: u8, record: Option<Record>) -> Transaction {
         mode < MODE_CUSTOM,
         "mode {mode}: use custom_colors for Custom"
     );
-    let mut t = template_table();
-    if let (1..=16, Some(r)) = (mode, record) {
-        set_record(&mut t, mode, r);
-    }
-    apply(mode, t, None)
+    lighting(mode, record, None, None)
 }
 
 /// Custom mode with one colour per key (`rgb[i]` = key `k(i+1)`).
 pub fn custom_colors(rgb: &[[u8; 3]; KEYS]) -> Transaction {
-    apply(MODE_CUSTOM, template_table(), Some(&custom_frame(rgb)))
+    lighting(MODE_CUSTOM, None, Some(&custom_frame(rgb)), None)
 }
 
 /// Reads `Profiles/lightCus.json` text: `{"keyboard": {"k1": {"R": "0", "G": "0", "B": "0", ...}}}`.
@@ -495,7 +558,121 @@ mod tests {
             panic!()
         };
         assert_eq!(first[1 + 3], 1); // mode AlwaysOn
-        assert_eq!(first[1 + 48..1 + 56], [7, 4, 1, 10, 20, 30, 0x5A, 0xA5]);
+        assert_eq!(first[1 + 48..1 + 56], [8, 4, 1, 10, 20, 30, 0x5A, 0xA5]);
+    }
+
+    #[test]
+    fn builder_reproduces_rainbow_and_light_bar_captures() {
+        let text = include_str!("../../../captures/20261204-lighting-bar.txt");
+        let all = parse_capture(text).unwrap().0;
+        let txs: Vec<&[Step]> = all.chunks(10).collect();
+        assert_eq!(txs.len(), 5);
+        let rec = |flag, rgb| Record {
+            flag,
+            brightness: 6,
+            speed: 2,
+            rgb,
+        };
+        let red = rec(8, [0xFF, 0, 0]);
+        let blue = rec(8, [0, 0, 0xFF]);
+        let built = [
+            lighting(14, None, None, None),
+            lighting(14, Some(red), None, None),
+            lighting(
+                14,
+                Some(red),
+                None,
+                Some(Bar {
+                    mode: 1,
+                    record: Some(red),
+                }),
+            ),
+            lighting(
+                14,
+                Some(red),
+                None,
+                Some(Bar {
+                    mode: 1,
+                    record: Some(blue),
+                }),
+            ),
+            {
+                // The vendor keeps the Always on record from apply 4.
+                let mut t = template_table();
+                set_record(&mut t, 14, red);
+                set_bar(
+                    &mut t,
+                    Bar {
+                        mode: 1,
+                        record: Some(blue),
+                    },
+                );
+                set_bar(
+                    &mut t,
+                    Bar {
+                        mode: 5,
+                        record: Some(rec(8, [0xFF, 0, 0xFF])),
+                    },
+                );
+                apply(14, t, None)
+            },
+        ];
+        for (n, (b, c)) in built.iter().zip(&txs).enumerate() {
+            assert_eq!(b.0.len(), c.len(), "apply {}", n + 1);
+            for (i, (x, y)) in b.0.iter().zip(c.iter()).enumerate() {
+                let (mut x, mut y) = (x.clone(), y.clone());
+                // Stale vendor buffer bytes: table byte 19 and the begin output's tail.
+                for s in [&mut x, &mut y] {
+                    match s {
+                        Step::Output(o) if i == 1 => o[9..].fill(0),
+                        Step::Output(o) if i == 3 => o[1 + 19] = 0,
+                        _ => {}
+                    }
+                }
+                assert_eq!(x, y, "apply {} step {i}", n + 1);
+            }
+        }
+    }
+
+    #[test]
+    fn bar_mode_and_record_land_where_the_vendor_puts_them() {
+        let red = Record {
+            flag: 8,
+            brightness: 6,
+            speed: 2,
+            rgb: [0xFF, 0, 0],
+        };
+        let mut t = template_table();
+        set_bar(
+            &mut t,
+            Bar {
+                mode: 1,
+                record: Some(red),
+            },
+        );
+        assert_eq!(t[BAR_MODE], 1);
+        assert_eq!(&t[240..248], &[8, 6, 2, 0xFF, 0, 0, 0x5A, 0xA5]);
+        assert_eq!(bar_record(&t, 1), red);
+        let before = template_table();
+        let changed: Vec<usize> = (0..TABLE).filter(|&i| t[i] != before[i]).collect();
+        assert!(
+            changed
+                .iter()
+                .all(|&i| i == BAR_MODE || (240..248).contains(&i)),
+            "{changed:?}"
+        );
+        assert!(
+            lighting(
+                4,
+                None,
+                None,
+                Some(Bar {
+                    mode: 5,
+                    record: None
+                })
+            )
+            .is_allowed()
+        );
     }
 
     #[test]

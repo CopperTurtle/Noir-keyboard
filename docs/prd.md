@@ -81,7 +81,7 @@ Updated: 2026-12-04.
   - Allowlist = `Transaction::is_allowed` (exact apply shape).
   - CLI: `noir replay|static|color|profile … [--apply]`.
 - **Next task (device):**
-  1. Test 2: `noir replay captures/20261204-static-red.txt --apply`. Expect all keys AlwaysOn red, which proves our send path.
+  1. Test 2 DONE: replay of static-red turned all keys red. Our send path is CONFIRMED.
   2. Test 3: `noir color 0 0 255 --apply`. Expect all keys blue, which proves the per-key positions beyond Esc.
 - **Then:** unlock Apply in the app (P4) and stream Noir effects (P5).
 - **Open questions:** does commit `08` save to flash (survive a replug)? What are the fixed table bytes?

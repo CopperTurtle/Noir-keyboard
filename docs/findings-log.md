@@ -223,3 +223,11 @@ Capture `custom-red` (user: Lighting > Custom > Edit Colors > Apply), export `ca
 - Frame: B plane byte 0 = `ff` and G plane byte 132 = `80` for Esc, the rest zero. This confirms B/G/R plane order, the 132-byte plane and k1 at matrix cell 0. Other keys' positions come from the static map; only k1 is proven by capture.
 - The begin output and table byte 19 carry stale bytes from the previous apply (vendor buffer reuse); the static-red capture from a fresh start has `00` there.
 - `noir-protocol` tests now rebuild both captures byte for byte (stale bytes masked).
+
+## 2026-12-04 — P3 test 2: replay of the static-red capture (WRITE, user-approved) — SUCCESS
+
+Action: `noir replay captures/20261204-static-red.txt --apply` after the user's "Ya, kirim". Vendor app closed. It sent the 10 transfers byte for byte (begin, table, commit; 50 ms after each feature, 30 ms between outputs).
+
+Result: no HID error; **all keys turned static red** (user: "Semua merah"). Status: CONFIRMED. Our send path (hidapi `send_feature_report` with report ID `00`, then `write` of 65-byte outputs) drives the keyboard the same way the vendor app does. This is the first CONFIRMED write from our own code.
+
+Next: test 3, `noir color 0 0 255 --apply` (Custom mode, every key blue). It checks the per-key matrix positions beyond Esc.

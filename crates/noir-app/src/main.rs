@@ -682,7 +682,7 @@ impl App {
         });
         label(
             ui,
-            "SENDS THE SAME APPLY AS THE VENDOR APP (CONFIRMED BY CAPTURE). DIRECTION AND THE LIGHT BAR ARE PREVIEW ONLY FOR NOW.",
+            "SENDS THE SAME APPLY AS THE VENDOR APP (CONFIRMED BY CAPTURE), LIGHT BAR INCLUDED. DIRECTION IS PREVIEW ONLY.",
         );
         ui.add_space(16.0);
     }

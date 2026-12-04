@@ -1,5 +1,5 @@
 # Local copies of vendor install files (already tracked at repo root)
-backups/vendor-profiles-*/
+backups/
 graphify-out/
 __pycache__/
 .venv/

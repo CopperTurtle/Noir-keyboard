@@ -1924,6 +1924,7 @@ dependencies = [
  "image",
  "noir-device",
  "noir-effects",
+ "noir-protocol",
  "serde",
  "serde_json",
 ]

@@ -2,6 +2,8 @@
 //! Lighting commands build a full vendor-style apply (docs/protocol.md, "Apply transaction"):
 //! - `noir static <R> <G> <B> [--apply]`: AlwaysOn, one colour.
 //! - `noir color <R> <G> <B> [--apply]`: Custom mode, every key one colour.
+//! - `noir gradient [--apply]`: Custom mode, red to blue left to right, more green lower down
+//!   (checks that every key sits at its real row/column).
 //! - `noir profile <lightCus.json> [--apply]`: Custom mode from a vendor per-key profile.
 //! - `noir replay <capture.txt> [--apply]`: resend a captured vendor apply byte for byte.
 //!
@@ -33,6 +35,7 @@ fn main() -> ExitCode {
         ["color", r, g, b] => {
             rgb(r, g, b).map(|c| noir_protocol::custom_colors(&[c; noir_protocol::KEYS]))
         }
+        ["gradient"] => Ok(noir_protocol::custom_colors(&gradient())),
         ["profile", path] => read(path)
             .and_then(|t| noir_protocol::lightcus_from_json(&t))
             .map(|c| noir_protocol::custom_colors(&c)),
@@ -41,6 +44,7 @@ fn main() -> ExitCode {
             eprintln!(
                 "usage: noir list [--descriptors]
        noir static|color <R> <G> <B> [--apply]
+       noir gradient [--apply]
        noir profile <lightCus.json> [--apply]
        noir replay <capture.txt> [--apply]"
             );
@@ -61,6 +65,14 @@ fn rgb(r: &str, g: &str, b: &str) -> Result<[u8; 3], String> {
         (Ok(r), Ok(g), Ok(b)) => Ok([r, g, b]),
         _ => Err("R G B must each be 0..=255".into()),
     }
+}
+
+/// Colour from matrix position: red to blue by column, green rises by row.
+fn gradient() -> [[u8; 3]; noir_protocol::KEYS] {
+    noir_protocol::MATRIX.map(|(row, col)| {
+        let x = (col as u32 * 255 / (noir_protocol::COLS as u32 - 1)) as u8;
+        [255 - x, row * 50, x]
+    })
 }
 
 fn read(path: &str) -> Result<String, String> {

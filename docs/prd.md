@@ -75,12 +75,13 @@ Phases that need the device can be prepared offline: write the code, keep it dry
 
 Updated: 2026-12-04.
 
-- **Phase:** P2 done. P1 has loose ends (effect table byte order, opcodes `0E` / `06`, page 0). P3 is next and needs the keyboard.
-- **Last done:** gated write path. `noir_protocol::ALLOWED` holds only the per-key colour frame. `noir_device::send` is the only write function and checks the allowlist first. `noir color R G B [--apply]` runs as a dry run unless `--apply` is given, then asks for a typed `YES` and logs to `%LOCALAPPDATA%\noir\writes.log`.
-- **Next task (needs device):** P3 test 1. Plug in over USB, run `noir list`, then `noir color 255 0 0` (dry run). After the user says yes, add `--apply`. Watch the LEDs and log the result in `findings-log.md`.
-- **Next task (offline):** finish P1 loose ends; start the P4 device thread (UI never blocks on I/O).
-- **Blocked:** P3 needs the keyboard plugged in and the user's explicit "yes" for the first write.
-- **Open questions:** does the per-key frame alone switch to custom mode? What do opcodes `0E` and `06` do? Is there a hardware reset combo (not found yet)?
+- **Phase:** P3 in progress (first device write done).
+- **Last done:** P3 test 1. The per-key frame alone was sent, with no HID error and no visible change. Static analysis then showed that the vendor app always sends a 4-step "apply" transaction (`0E` begin, effect table, per-key frame if mode 17, `08` commit). See `protocol.md` "Apply transaction".
+- **Next task:** pick a path.
+  - (a) Get the vendor app running and capture one real apply. This gives CONFIRMED packets and is preferred. The app hangs on launch; the cause is unknown.
+  - (b) Fully decode the effect table, then send the full transaction with mode 17. This takes more bytes on trust and needs approval.
+- **Blocked:** (a) launching the vendor app from the agent was refused by the permission system, so the user launches it or allows it.
+- **Open questions:** does `08` save to flash? Why does the vendor app hang? Is there a hardware reset combo?
 
 ## 7. Risks
 

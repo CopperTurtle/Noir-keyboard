@@ -28,10 +28,21 @@ The vendor app always does the same thing:
 | `01` | page `08`, `0C`, `10`, `14` (`… 00 PP 00 14`) | 4 per page | `0x44D870`, `0x454DF0` | **Keymap.** Builds entries with `" 00 %x 00 %x"` and `" 06 %x 00 E0..E7"` (HID modifier usages) |
 | `01` | page `1C`, `20`, `24`, `28` | 4 per page | `0x446940` | Unknown, uses `" FF FF FF FF"` filler (another keymap layer or macros?) |
 | `06` | `00 06 00 00 00 40 00 40 00` | ? | `0x469C30` | Unknown (dialog handler) |
-| `08` | `00 08 00 00 00 00 00 08 00` | 2 | `0x483CF0`, `0x484190` | **Danger:** these functions load a progress-bar dialog. Possibly a reset or firmware step. Never send. |
+| `08` | `00 08 00 00 00 00 00 08 00` | 0 | end of `0x483CF0` / `0x484190` | Last step of the vendor "apply" transaction (commit or save?). Not firmware as first feared, but RAM vs flash unknown. Not allowlisted |
 | `0E` | `00 0E 00 00 00 00 00 08 00` | 1, starts `00 B5 02 01 00 B5 08 08 08` | `0x443D10` | Unknown, short fixed command |
 
 Keymap writes are the highest-risk area (CLAUDE.md). The keymap and `08` senders are documented here only so they are never sent by accident.
+
+## Apply transaction (HYPOTHESIS, strong)
+
+The vendor app sends lighting only as one transaction, `0x483CF0`:
+
+1. `0E` header + one output report `00 B5 02 01 00 B5 08 08 08 …` (begin?)
+2. Effect table (`0x445A30`): `00 01 00 00 00 40 00 00 14` + 6 reports. Stream byte 3 = mode, byte 2 = (mode == 0x11)
+3. Per-key frame, only when mode = `0x11` (17, custom)
+4. `08` header, no reports (commit?)
+
+P3 test 1 (2026-12-04) sent step 3 alone and the keyboard showed no change, which fits this model.
 
 ## Per-key colour frame (HYPOTHESIS)
 

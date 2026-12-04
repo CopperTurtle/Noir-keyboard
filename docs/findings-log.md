@@ -160,3 +160,21 @@ Keyboard not connected; disassembly only (`dumpbin`, scripts in session scratchp
 Code: new crate `noir-protocol` (pure, unit-tested `custom_frame` / `output_reports` / `lightcus_from_json`) and `noir profile <lightCus.json>` (dry run, prints hex, no send path).
 
 Next (needs the keyboard): confirm the per-key frame with a USB capture of the vendor app, if it ever runs. Otherwise send one user-approved test (all keys one colour, after a profile backup) and watch the result.
+
+## 2026-12-04 — P3 test 1: per-key colour frame alone (WRITE, user-approved)
+
+Action: `noir color 255 0 0 --apply` after the user's "Ya, kirim". It sent feature `00 01 00 00 00 00 2C 00 14`, waited 50 ms, then sent 7 output reports (all keys R=255). Logged in `%LOCALAPPDATA%\noir\writes.log`. Wired USB, `MI_02`.
+
+Result: no HID error, **no visible change** (user: "Tidak berubah"). Typing not reported broken.
+
+Cause, from static analysis after the test (HYPOTHESIS, strong): the vendor app never sends the frame alone. All lighting senders are called from one "apply" routine `0x483CF0` (progress dialog) in this order:
+1. `0x443D10`: feature `00 0E 00 00 00 00 00 08 00`, 50 ms, then output `00 B5 02 01 00 B5 08 08 08 …` (probably begin a write session).
+2. `0x445A30(mode=[0x51F470], b=[0x51F650])`: effect table (feature `00 01 00 00 00 40 00 00 14` + 6 reports). `mode` goes to stream byte 3; byte 2 = (mode == 0x11).
+3. Only if `mode == 0x11` (custom): `0x443DA0`, the per-key frame (test 1 sent only this).
+4. 50 ms, then feature `00 08 00 00 00 00 00 08 00` with no output reports (probably commit or save).
+
+So opcode `08` is the end of the normal "apply", not a firmware step as first feared. Its effect (RAM vs flash) is still unknown.
+
+The `ReadFile` loop at `0x465160` runs on its own thread and reads 4-byte reports from the third handle (`0x517970`, likely interface 1 `Col05`, page `FF00`). It does not explain the launch hang.
+
+Next: either (a) get the vendor app running and capture one real "apply" (CONFIRMED packets), or (b) send the full 4-step sequence with mode 17, after the effect table is fully decoded and the user approves.

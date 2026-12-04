@@ -215,3 +215,11 @@ Capture `static-red` (user: Lighting > AlwaysOn > red > Apply), exported host-to
 Next:
 1. Capture Custom mode (per-key) to confirm the frame and the mode-17 path.
 2. Replay this exact capture from `noir` to confirm our send path (allowlist exact bytes).
+
+## 2026-12-04 — Capture: Custom mode apply; per-key frame CONFIRMED (Esc)
+
+Capture `custom-red` (user: Lighting > Custom > Edit Colors > Apply), export `captures/20261204-custom-esc-blue.txt`. Only Esc ended up coloured, at (0,128,255).
+- Transaction: begin, effect table with byte 2 = `01` and mode = `11`, then feature `01 00 00 00 00 2c 00 14` + 7 outputs (per-key frame), then commit. Status: CONFIRMED.
+- Frame: B plane byte 0 = `ff` and G plane byte 132 = `80` for Esc, the rest zero. This confirms B/G/R plane order, the 132-byte plane and k1 at matrix cell 0. Other keys' positions come from the static map; only k1 is proven by capture.
+- The begin output and table byte 19 carry stale bytes from the previous apply (vendor buffer reuse); the static-red capture from a fresh start has `00` there.
+- `noir-protocol` tests now rebuild both captures byte for byte (stale bytes masked).

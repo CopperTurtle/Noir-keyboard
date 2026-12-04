@@ -2,7 +2,7 @@
 
 Source of truth for packet formats. Every entry is marked `CONFIRMED` (reproduced on the device) or `HYPOTHESIS` (inferred only).
 
-**Status 2026-12-04: the apply transaction and the effect table record are CONFIRMED by a USB capture (`captures/20261204-static-red.txt`). The per-key frame is still HYPOTHESIS.** Everything below comes from static analysis of the vendor `Driver.exe` 1.0.0.2 (SHA-256 `3511fdac…66be13`), because the vendor app hangs before it sends anything (findings-log, 2026-12-03). No packet here may be sent to the keyboard until a USB capture or a deliberate, user-approved single test confirms it.
+**Status 2026-12-04: the apply transaction and the effect table record are CONFIRMED by a USB capture (`captures/20261204-static-red.txt`). The per-key frame is CONFIRMED for k1 (Esc) by `captures/20261204-custom-esc-blue.txt`; other keys' matrix positions are from static analysis.** Everything below comes from static analysis of the vendor `Driver.exe` 1.0.0.2 (SHA-256 `3511fdac…66be13`), because the vendor app hangs before it sends anything (findings-log, 2026-12-03). No packet here may be sent to the keyboard until a USB capture or a deliberate, user-approved single test confirms it.
 
 ## Transport (CONFIRMED)
 
@@ -56,7 +56,7 @@ About 60 ms passes between transfers. No per-key frame is sent when the mode is 
 
 P3 test 1 (2026-12-04) sent the per-key frame alone, and the keyboard showed no change. That fits this model.
 
-## Per-key colour frame (HYPOTHESIS)
+## Per-key colour frame (CONFIRMED for layout and k1; other key positions HYPOTHESIS)
 
 Sender: `Driver.exe` `0x443DA0`. Data: vendor per-key table at `0x51A870` (98 entries × 16 bytes, CString `R`, `G`, `B` at `+0`, `+4`, `+8`). It is loaded from `Profiles/lightCus.json` (`0x48A6F0`), where key `k(i+1)` is entry `i`.
 

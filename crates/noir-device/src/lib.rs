@@ -1,7 +1,7 @@
 //! Device discovery and the single write path.
 //!
-//! [`send`] is the only function that writes to the keyboard. It refuses any command that is not on
-//! the allowlist in `noir_protocol::ALLOWED` (docs/prd.md R2). Everything else here is read-only.
+//! [`send`] is the only function that writes to the keyboard. It refuses any transaction that fails
+//! `noir_protocol::Transaction::is_allowed` (docs/prd.md R2). Everything else here is read-only.
 
 /// USB vendor ID. CONFIRMED by enumeration 2026-12-03 (docs/findings-log.md); same value the vendor app
 /// matches in `Driver.exe` at 0x443970.
@@ -78,7 +78,7 @@ pub fn report_descriptor(api: &hidapi::HidApi, path: &str) -> hidapi::HidResult<
 /// Why [`send`] did not write.
 #[derive(Debug)]
 pub enum SendError {
-    /// Not on `noir_protocol::ALLOWED`; nothing was opened or sent.
+    /// Fails `Transaction::is_allowed`; nothing was opened or sent.
     NotAllowed,
     /// No interface with VID/PID and `mi_02` is present.
     NoDevice,
@@ -90,7 +90,7 @@ impl std::fmt::Display for SendError {
         match self {
             Self::NotAllowed => write!(
                 f,
-                "command is not on the allowlist (noir_protocol::ALLOWED)"
+                "transaction is not an allowed lighting apply (Transaction::is_allowed)"
             ),
             Self::NoDevice => write!(
                 f,
@@ -107,10 +107,11 @@ impl From<hidapi::HidError> for SendError {
     }
 }
 
-/// Writes one command to the config interface: feature header, 50 ms pause (as the vendor app does),
-/// then the output reports. Checks the allowlist before touching the device.
-pub fn send(api: &hidapi::HidApi, cmd: &noir_protocol::Command) -> Result<(), SendError> {
-    if !cmd.is_allowed() {
+/// Writes one transaction to the config interface with the vendor app's pacing: 50 ms after each
+/// feature report, 30 ms between output reports. Checks the allowlist before touching the device.
+/// A failure part-way leaves the keyboard without a commit, so its previous lighting stays.
+pub fn send(api: &hidapi::HidApi, t: &noir_protocol::Transaction) -> Result<(), SendError> {
+    if !t.is_allowed() {
         return Err(SendError::NotAllowed);
     }
     let iface = list(api)
@@ -119,10 +120,18 @@ pub fn send(api: &hidapi::HidApi, cmd: &noir_protocol::Command) -> Result<(), Se
         .ok_or(SendError::NoDevice)?;
     let path = std::ffi::CString::new(iface.path).map_err(|_| SendError::NoDevice)?;
     let dev = api.open_path(&path)?;
-    dev.send_feature_report(&cmd.header)?;
-    std::thread::sleep(std::time::Duration::from_millis(50));
-    for r in &cmd.reports {
-        dev.write(r)?;
+    let ms = |n| std::thread::sleep(std::time::Duration::from_millis(n));
+    for step in &t.0 {
+        match step {
+            noir_protocol::Step::Feature(f) => {
+                dev.send_feature_report(f)?;
+                ms(50);
+            }
+            noir_protocol::Step::Output(o) => {
+                dev.write(o)?;
+                ms(30);
+            }
+        }
     }
     Ok(())
 }

@@ -1,8 +1,8 @@
 //! Pure packet builders: no I/O, nothing here talks to the device.
 //!
-//! Every format below is a HYPOTHESIS from static analysis of the vendor app
-//! (docs/protocol.md). No USB capture has confirmed it yet, so nothing built here may be
-//! sent to the keyboard until one does (CLAUDE.md, "Never send unknown/untested write commands").
+//! Formats: docs/protocol.md. The apply transaction, effect table and per-key frame (Esc) are
+//! CONFIRMED by USB captures of the vendor app (`captures/*.txt`), and the tests below rebuild those
+//! captures byte for byte. Only the shapes in [`Transaction::is_allowed`] may be sent.
 
 /// Keys with an LED, vendor ids `k1..k98` (`Profiles/lightCus.json`).
 pub const KEYS: usize = 98;
@@ -146,32 +146,183 @@ pub fn output_reports(frame: &[u8; FRAME]) -> Vec<[u8; REPORT]> {
         .collect()
 }
 
-/// One device write: a feature-report header, then output reports (docs/protocol.md, "Command pattern").
+/// One USB transfer to the config interface.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Command {
-    pub header: [u8; 9],
-    pub reports: Vec<[u8; REPORT]>,
+pub enum Step {
+    /// HID SET_REPORT(Feature): report ID `00` + 8 bytes.
+    Feature([u8; 9]),
+    /// Interrupt OUT (ep `0x04`): report ID `00` + 64 bytes.
+    Output([u8; REPORT]),
 }
 
-/// The only commands that may reach the device: (header, number of output reports).
-/// Lighting candidates only. Keymap pages and opcode `08` must never be added (docs/protocol.md).
-pub const ALLOWED: &[([u8; 9], usize)] = &[(CUSTOM_FRAME_HEADER, 7)];
+/// A whole vendor-style "apply" (docs/protocol.md, "Apply transaction", CONFIRMED by capture).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Transaction(pub Vec<Step>);
 
-impl Command {
-    /// True only for an exact allowlisted header with its exact report count.
+/// Begin: feature `0E`, then one output starting `b5 02 01 00 b5 08 08 08`.
+pub const BEGIN: [u8; 9] = [0x00, 0x0E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00];
+pub const BEGIN_OUTPUT: [u8; 8] = [0xB5, 0x02, 0x01, 0x00, 0xB5, 0x08, 0x08, 0x08];
+/// Effect table: feature header, then 6 output reports (384 bytes).
+pub const TABLE_HEADER: [u8; 9] = [0x00, 0x01, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x14];
+pub const TABLE: usize = 6 * (REPORT - 1);
+/// Commit: feature `08`, no output reports.
+pub const COMMIT: [u8; 9] = [0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00];
+/// Vendor effect index of Custom (per-key) mode; only this mode sends the per-key frame.
+pub const MODE_CUSTOM: u8 = 0x11;
+
+/// Captured vendor apply (AlwaysOn red, fresh app start, no stale bytes). Its effect table is the
+/// template every builder patches, so unknown table bytes are always the vendor's own.
+const TEMPLATE_CAPTURE: &str = include_str!("../../../captures/20261204-static-red.txt");
+
+impl Transaction {
+    /// The allowlist: only the exact shape the vendor app sends for lighting.
+    /// `BEGIN`, its output, `TABLE_HEADER` + 6 outputs, optional `CUSTOM_FRAME_HEADER` + 7 outputs,
+    /// `COMMIT`. Anything else (keymap pages, other opcodes, extra or missing steps) is refused.
     pub fn is_allowed(&self) -> bool {
-        ALLOWED
-            .iter()
-            .any(|(h, n)| *h == self.header && *n == self.reports.len())
+        let s = &self.0;
+        let feature = |i: usize, h: &[u8; 9]| matches!(s.get(i), Some(Step::Feature(f)) if f == h);
+        let outputs = |from: usize, n: usize| {
+            (from..from + n).all(|i| matches!(s.get(i), Some(Step::Output(_))))
+        };
+        let begin_ok =
+            matches!(s.get(1), Some(Step::Output(o)) if o[0] == 0 && o[1..9] == BEGIN_OUTPUT);
+        let base = feature(0, &BEGIN) && begin_ok && feature(2, &TABLE_HEADER) && outputs(3, 6);
+        match s.len() {
+            10 => base && feature(9, &COMMIT),
+            18 => {
+                base && feature(9, &CUSTOM_FRAME_HEADER) && outputs(10, 7) && feature(17, &COMMIT)
+            }
+            _ => false,
+        }
     }
 }
 
-/// Per-key colour upload as one command.
-pub fn custom_frame_command(rgb: &[[u8; 3]; KEYS]) -> Command {
-    Command {
-        header: CUSTOM_FRAME_HEADER,
-        reports: output_reports(&custom_frame(rgb)),
+/// Parses a capture export (`captures/*.txt`): `frame;time;endpoint;type;feature_hex;output_hex`.
+/// Lines starting with `#` are comments.
+pub fn parse_capture(text: &str) -> Result<Transaction, String> {
+    let hex = |h: &str| -> Result<Vec<u8>, String> {
+        (0..h.len())
+            .step_by(2)
+            .map(|i| {
+                u8::from_str_radix(h.get(i..i + 2).unwrap_or("x"), 16)
+                    .map_err(|e| format!("{h}: {e}"))
+            })
+            .collect()
+    };
+    let mut steps = Vec::new();
+    for line in text
+        .lines()
+        .map(|l| l.trim().trim_start_matches('\u{feff}')) // PowerShell writes a UTF-8 BOM
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+    {
+        let f: Vec<&str> = line.split(';').collect();
+        let (feat, out) = (
+            f.get(4).copied().unwrap_or(""),
+            f.get(5).copied().unwrap_or(""),
+        );
+        let (data, len) = if !feat.is_empty() {
+            (hex(feat)?, 8)
+        } else {
+            (hex(out)?, REPORT - 1)
+        };
+        if data.len() != len {
+            return Err(format!("{line}: expected {len} bytes, got {}", data.len()));
+        }
+        steps.push(if len == 8 {
+            let mut r = [0u8; 9];
+            r[1..].copy_from_slice(&data);
+            Step::Feature(r)
+        } else {
+            let mut r = [0u8; REPORT];
+            r[1..].copy_from_slice(&data);
+            Step::Output(r)
+        });
     }
+    Ok(Transaction(steps))
+}
+
+/// The vendor's effect table from the template capture.
+pub fn template_table() -> [u8; TABLE] {
+    let t = parse_capture(TEMPLATE_CAPTURE).expect("template capture parses (tested)");
+    let mut table = [0u8; TABLE];
+    for (i, step) in t.0[3..9].iter().enumerate() {
+        if let Step::Output(o) = step {
+            table[i * 64..(i + 1) * 64].copy_from_slice(&o[1..]);
+        }
+    }
+    table
+}
+
+/// One effect's settings: `[flag, brightness, speed, R, G, B, 5A, A5]` (CONFIRMED).
+/// `flag` 7 = own RGB colour (`defcolorinde` 15), 8 = palette colour.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Record {
+    pub flag: u8,
+    pub brightness: u8,
+    pub speed: u8,
+    pub rgb: [u8; 3],
+}
+
+/// Writes the record of `effect` (1 = AlwaysOn … 16 = Musical; Off has none) into the table.
+pub fn set_record(table: &mut [u8; TABLE], effect: u8, r: Record) {
+    assert!((1..=16).contains(&effect), "effect {effect} has no record");
+    let o = 48 + (effect as usize - 1) * 8;
+    table[o..o + 8].copy_from_slice(&[
+        r.flag,
+        r.brightness,
+        r.speed,
+        r.rgb[0],
+        r.rgb[1],
+        r.rgb[2],
+        0x5A,
+        0xA5,
+    ]);
+}
+
+/// Builds the full apply: begin, table with `mode` selected, the per-key frame when `mode` is
+/// Custom, commit.
+pub fn apply(mode: u8, mut table: [u8; TABLE], frame: Option<&[u8; FRAME]>) -> Transaction {
+    table[2] = u8::from(mode == MODE_CUSTOM);
+    table[3] = mode;
+    let mut begin = [0u8; REPORT];
+    begin[1..9].copy_from_slice(&BEGIN_OUTPUT);
+    let mut s = vec![
+        Step::Feature(BEGIN),
+        Step::Output(begin),
+        Step::Feature(TABLE_HEADER),
+    ];
+    for c in table.chunks(64) {
+        let mut r = [0u8; REPORT];
+        r[1..].copy_from_slice(c);
+        s.push(Step::Output(r));
+    }
+    if let (MODE_CUSTOM, Some(f)) = (mode, frame) {
+        s.push(Step::Feature(CUSTOM_FRAME_HEADER));
+        s.extend(output_reports(f).into_iter().map(Step::Output));
+    }
+    s.push(Step::Feature(COMMIT));
+    Transaction(s)
+}
+
+/// AlwaysOn in one RGB colour.
+pub fn static_color(rgb: [u8; 3], brightness: u8, speed: u8) -> Transaction {
+    let mut t = template_table();
+    set_record(
+        &mut t,
+        1,
+        Record {
+            flag: 7,
+            brightness,
+            speed,
+            rgb,
+        },
+    );
+    apply(1, t, None)
+}
+
+/// Custom mode with one colour per key (`rgb[i]` = key `k(i+1)`).
+pub fn custom_colors(rgb: &[[u8; 3]; KEYS]) -> Transaction {
+    apply(MODE_CUSTOM, template_table(), Some(&custom_frame(rgb)))
 }
 
 /// Reads `Profiles/lightCus.json` text: `{"keyboard": {"k1": {"R": "0", "G": "0", "B": "0", ...}}}`.
@@ -229,26 +380,56 @@ mod tests {
         assert!(r[6][13..].iter().all(|&b| b == 0));
     }
 
+    const CUSTOM_CAPTURE: &str = include_str!("../../../captures/20261204-custom-esc-blue.txt");
+
     #[test]
-    fn only_allowlisted_commands_pass() {
-        let ok = custom_frame_command(&[[1, 2, 3]; KEYS]);
-        assert!(ok.is_allowed());
-        let mut short = ok.clone();
-        short.reports.pop();
-        assert!(!short.is_allowed());
-        // Keymap page 0x08 and opcode 08 (docs/protocol.md never-send list).
-        for h in [
-            [0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x14],
-            [0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00],
-        ] {
-            assert!(
-                !Command {
-                    header: h,
-                    ..ok.clone()
-                }
-                .is_allowed()
-            );
+    fn captures_parse_and_pass_the_allowlist() {
+        for c in [TEMPLATE_CAPTURE, CUSTOM_CAPTURE] {
+            let t = parse_capture(c).unwrap();
+            assert!(t.is_allowed(), "{:?}", t.0.len());
         }
+    }
+
+    #[test]
+    fn builder_reproduces_the_vendor_captures() {
+        // Static: the template itself, rebuilt through apply().
+        let vendor = parse_capture(TEMPLATE_CAPTURE).unwrap();
+        assert_eq!(apply(1, template_table(), None), vendor);
+        // Custom, Esc = (0,128,255): equal except bytes the vendor left stale from the last apply
+        // (begin output after byte 8, table byte 19, which its code never writes).
+        let mut rgb = [[0u8; 3]; KEYS];
+        rgb[0] = [0, 128, 255];
+        let ours = custom_colors(&rgb).0;
+        let mut theirs = parse_capture(CUSTOM_CAPTURE).unwrap().0;
+        theirs[1] = ours[1].clone();
+        if let (Step::Output(t), Step::Output(o)) = (&mut theirs[3], &ours[3]) {
+            t[1 + 19] = o[1 + 19];
+        }
+        assert_eq!(ours, theirs);
+    }
+
+    #[test]
+    fn allowlist_refuses_other_shapes() {
+        let ok = static_color([1, 2, 3], 6, 3);
+        assert!(ok.is_allowed() && custom_colors(&[[9; 3]; KEYS]).is_allowed());
+        let mut no_commit = ok.clone();
+        no_commit.0.pop();
+        assert!(!no_commit.is_allowed());
+        let mut keymap = ok.clone(); // keymap page 0x08 in place of the table header
+        keymap.0[2] = Step::Feature([0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x14]);
+        assert!(!keymap.is_allowed());
+        let frame_alone = Transaction(vec![Step::Feature(CUSTOM_FRAME_HEADER)]);
+        assert!(!frame_alone.is_allowed());
+    }
+
+    #[test]
+    fn static_color_patches_mode_and_record_only() {
+        let t = static_color([10, 20, 30], 4, 1);
+        let Step::Output(first) = &t.0[3] else {
+            panic!()
+        };
+        assert_eq!(first[1 + 3], 1); // mode AlwaysOn
+        assert_eq!(first[1 + 48..1 + 56], [7, 4, 1, 10, 20, 30, 0x5A, 0xA5]);
     }
 
     #[test]

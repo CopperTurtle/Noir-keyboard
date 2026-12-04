@@ -1,9 +1,16 @@
-//! `noir list [--descriptors]`: show the keyboard's HID interfaces.
-//! `noir profile <lightCus.json>`: dry run, print the packets a per-key colour upload would use.
-//! `noir color <R> <G> <B> [--apply]`: all keys one colour. Dry run unless `--apply`, then it asks
-//! for a typed `YES` and sends through `noir_device::send` (allowlisted only, docs/prd.md R2).
+//! `noir list [--descriptors]`: show the keyboard's HID interfaces (read-only).
+//! Lighting commands build a full vendor-style apply (docs/protocol.md, "Apply transaction"):
+//! - `noir static <R> <G> <B> [--apply]`: AlwaysOn, one colour.
+//! - `noir color <R> <G> <B> [--apply]`: Custom mode, every key one colour.
+//! - `noir profile <lightCus.json> [--apply]`: Custom mode from a vendor per-key profile.
+//! - `noir replay <capture.txt> [--apply]`: resend a captured vendor apply byte for byte.
+//!
+//! Each prints the exact packets. Nothing is sent without `--apply` and a typed `YES`, and only
+//! shapes that pass `Transaction::is_allowed` can be sent (docs/prd.md R2).
 
 use std::process::ExitCode;
+
+use noir_protocol::{Step, Transaction};
 
 fn hex(b: &[u8]) -> String {
     b.iter()
@@ -14,24 +21,50 @@ fn hex(b: &[u8]) -> String {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    match args
-        .iter()
-        .map(String::as_str)
-        .collect::<Vec<_>>()
-        .as_slice()
-    {
-        ["list"] => list(false),
-        ["list", "--descriptors"] => list(true),
-        ["profile", path] => profile(path),
-        ["color", r, g, b] => color(r, g, b, false),
-        ["color", r, g, b, "--apply"] => color(r, g, b, true),
+    let mut a: Vec<&str> = args.iter().map(String::as_str).collect();
+    let apply = a.last() == Some(&"--apply");
+    if apply {
+        a.pop();
+    }
+    let t = match a.as_slice() {
+        ["list"] if !apply => return list(false),
+        ["list", "--descriptors"] if !apply => return list(true),
+        ["static", r, g, b] => rgb(r, g, b).map(|c| noir_protocol::static_color(c, 6, 3)),
+        ["color", r, g, b] => {
+            rgb(r, g, b).map(|c| noir_protocol::custom_colors(&[c; noir_protocol::KEYS]))
+        }
+        ["profile", path] => read(path)
+            .and_then(|t| noir_protocol::lightcus_from_json(&t))
+            .map(|c| noir_protocol::custom_colors(&c)),
+        ["replay", path] => read(path).and_then(|t| noir_protocol::parse_capture(&t)),
         _ => {
             eprintln!(
-                "usage: noir list [--descriptors] | noir profile <lightCus.json> | noir color <R> <G> <B> [--apply]"
+                "usage: noir list [--descriptors]
+       noir static|color <R> <G> <B> [--apply]
+       noir profile <lightCus.json> [--apply]
+       noir replay <capture.txt> [--apply]"
             );
+            return ExitCode::from(2);
+        }
+    };
+    match t {
+        Ok(t) => send(&t, apply),
+        Err(e) => {
+            eprintln!("error: {e}");
             ExitCode::from(2)
         }
     }
+}
+
+fn rgb(r: &str, g: &str, b: &str) -> Result<[u8; 3], String> {
+    match (r.parse(), g.parse(), b.parse()) {
+        (Ok(r), Ok(g), Ok(b)) => Ok([r, g, b]),
+        _ => Err("R G B must each be 0..=255".into()),
+    }
+}
+
+fn read(path: &str) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
 }
 
 fn list(descriptors: bool) -> ExitCode {
@@ -73,62 +106,29 @@ fn list(descriptors: bool) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// Dry run only: builds the per-key colour packets from a vendor `lightCus.json` and prints them.
-/// The format is a HYPOTHESIS (docs/protocol.md); there is no send path.
-fn profile(path: &str) -> ExitCode {
-    let text = match std::fs::read_to_string(path) {
-        Ok(t) => t,
-        Err(e) => {
-            eprintln!("error: {path}: {e}");
-            return ExitCode::FAILURE;
+fn print(t: &Transaction) {
+    for (i, s) in t.0.iter().enumerate() {
+        match s {
+            Step::Feature(f) => println!("{i:2} feature {}", hex(f)),
+            Step::Output(o) => println!("{i:2} output  {}", hex(o)),
         }
-    };
-    let rgb = match noir_protocol::lightcus_from_json(&text) {
-        Ok(c) => c,
-        Err(e) => {
-            eprintln!("error: {path}: {e}");
-            return ExitCode::FAILURE;
-        }
-    };
-    let lit = rgb.iter().filter(|c| **c != [0, 0, 0]).count();
-    println!(
-        "DRY RUN, nothing sent. {lit}/{} keys non-black. Format: HYPOTHESIS (docs/protocol.md)",
-        rgb.len()
-    );
-    print_command(&noir_protocol::custom_frame_command(&rgb));
-    ExitCode::SUCCESS
-}
-
-fn print_command(cmd: &noir_protocol::Command) {
-    println!("feature  {}", hex(&cmd.header));
-    for (i, r) in cmd.reports.iter().enumerate() {
-        println!("output{i}  {}", hex(r));
     }
 }
 
-/// All keys one colour: the first device test planned for phase P3 (docs/prd.md).
-fn color(r: &str, g: &str, b: &str, apply: bool) -> ExitCode {
-    let (Ok(r8), Ok(g8), Ok(b8)) = (r.parse::<u8>(), g.parse::<u8>(), b.parse::<u8>()) else {
-        eprintln!("error: R G B must each be 0..=255");
-        return ExitCode::from(2);
-    };
-    let cmd = noir_protocol::custom_frame_command(&[[r8, g8, b8]; noir_protocol::KEYS]);
-    println!(
-        "Per-key colour frame, all keys {r8},{g8},{b8}. Format: HYPOTHESIS (docs/protocol.md)"
-    );
-    print_command(&cmd);
+/// Prints the transaction; sends it only with `--apply` and a typed `YES`.
+fn send(t: &Transaction, apply: bool) -> ExitCode {
+    print(t);
+    if !t.is_allowed() {
+        eprintln!("error: not an allowed lighting apply (Transaction::is_allowed); refusing");
+        return ExitCode::FAILURE;
+    }
     if !apply {
         println!("DRY RUN, nothing sent. Add --apply to send.");
         return ExitCode::SUCCESS;
     }
     println!();
-    println!("This writes to the keyboard. The format is not confirmed by a capture yet.");
-    println!(
-        "Risk: the keyboard may switch to custom-colour mode or ignore the packet; the vendor app,"
-    );
-    println!(
-        "which normally restores lighting, currently hangs. The keymap is not touched by this command."
-    );
+    println!("This writes the lighting settings to the keyboard, like Apply in the vendor app.");
+    println!("The keymap is not touched. Lighting can be changed back with right Fn + right Ctrl.");
     print!("Type YES to send: ");
     let _ = std::io::Write::flush(&mut std::io::stdout());
     let mut answer = String::new();
@@ -136,15 +136,10 @@ fn color(r: &str, g: &str, b: &str, apply: bool) -> ExitCode {
         println!("Not sent.");
         return ExitCode::FAILURE;
     }
-    let api = match hidapi::HidApi::new() {
-        Ok(a) => a,
-        Err(e) => {
-            eprintln!("error: HID init failed: {e}");
-            return ExitCode::FAILURE;
-        }
-    };
-    let result = noir_device::send(&api, &cmd);
-    log_write(&cmd, &result);
+    let result = hidapi::HidApi::new()
+        .map_err(noir_device::SendError::Hid)
+        .and_then(|api| noir_device::send(&api, t));
+    log_write(t, &result);
     match result {
         Ok(()) => {
             println!("Sent. Check the keyboard and record the result in docs/findings-log.md.");
@@ -158,23 +153,37 @@ fn color(r: &str, g: &str, b: &str, apply: bool) -> ExitCode {
 }
 
 /// Appends every attempted write to %LOCALAPPDATA%\noir\writes.log (unix time, result, hex).
-fn log_write(cmd: &noir_protocol::Command, result: &Result<(), noir_device::SendError>) {
+fn log_write(t: &Transaction, result: &Result<(), noir_device::SendError>) {
     let Some(dir) =
         std::env::var_os("LOCALAPPDATA").map(|d| std::path::PathBuf::from(d).join("noir"))
     else {
         return;
     };
     let _ = std::fs::create_dir_all(&dir);
-    let t = std::time::SystemTime::now()
+    let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
     let status = match result {
         Ok(()) => "sent".to_string(),
         Err(e) => format!("failed: {e}"),
     };
-    let mut line = format!("{t} {status}\nfeature {}\n", hex(&cmd.header));
-    for r in &cmd.reports {
-        line += &format!("output {}\n", hex(r));
+    let mut line = format!(
+        "{secs} {status}
+"
+    );
+    for s in &t.0 {
+        line += &match s {
+            Step::Feature(f) => format!(
+                "feature {}
+",
+                hex(f)
+            ),
+            Step::Output(o) => format!(
+                "output {}
+",
+                hex(o)
+            ),
+        };
     }
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)

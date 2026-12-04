@@ -75,15 +75,16 @@ Phases that need the device can be prepared offline: write the code, keep it dry
 
 Updated: 2026-12-04.
 
-- **Phase:** P3 in progress. First lighting transaction CONFIRMED by capture.
+- **Phase:** P3. The full lighting apply is CONFIRMED by two vendor captures (static red, Custom with Esc).
 - **Last done:**
-  - Vendor hang fixed: `light.json` effect 16 changed to 1 (`tools/set_vendor_effect.py`).
-  - Captured the vendor "apply" for AlwaysOn red (`captures/20261204-static-red.txt`). The 5-step transaction and the effect record layout are CONFIRMED (`protocol.md`).
+  - `noir-protocol` builds the vendor transaction (`static_color`, `custom_colors`, `apply`) and rebuilds both captures byte for byte in tests.
+  - Allowlist = `Transaction::is_allowed` (exact apply shape).
+  - CLI: `noir replay|static|color|profile … [--apply]`.
 - **Next task (device):**
-  1. Capture Custom mode with Edit Colors (per-key) and Apply.
-  2. Replay the captured static-red transaction from `noir` (exact bytes) to prove our send path, then build `noir effect`.
-- **Next task (offline):** a transaction builder in `noir-protocol` from the capture; P4 device thread.
-- **Open questions:** does `08` save to flash (does the colour survive a replug)? What are the fixed bytes in the effect table header?
+  1. Test 2: `noir replay captures/20261204-static-red.txt --apply`. Expect all keys AlwaysOn red, which proves our send path.
+  2. Test 3: `noir color 0 0 255 --apply`. Expect all keys blue, which proves the per-key positions beyond Esc.
+- **Then:** unlock Apply in the app (P4) and stream Noir effects (P5).
+- **Open questions:** does commit `08` save to flash (survive a replug)? What are the fixed table bytes?
 
 ## 7. Risks
 

@@ -6,7 +6,7 @@
 use eframe::egui::{
     self, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, Stroke, StrokeKind, Vec2,
 };
-use noir_effects::{BarEffect, Effect, Led, Params, Rgb, Source};
+use noir_effects::{BarEffect, Effect, Led, Params, Rgb};
 use std::sync::atomic::Ordering;
 
 mod theme {
@@ -72,7 +72,7 @@ struct App {
 }
 
 /// Lighting screen state. Same knobs as the vendor app (type, brightness, speed, direction, colour,
-/// per-key custom colours, light bar), plus the Noir effects.
+/// per-key custom colours, light bar).
 struct Lighting {
     effect: Effect,
     params: Params,
@@ -574,15 +574,7 @@ impl App {
         let w = self.board.width;
         ui.set_max_width(w);
         heading(ui, "KEYBOARD EFFECT · BUILT INTO THE FIRMWARE");
-        effect_buttons(ui, &mut l.effect, |e| {
-            matches!(e.source(), Source::Vendor { .. })
-        });
-        ui.add_space(6.0);
-        heading(
-            ui,
-            "NOIR EFFECTS · PREVIEW ONLY (KEYBOARD SAVES EVERY FRAME TO FLASH)",
-        );
-        effect_buttons(ui, &mut l.effect, |e| e.source() == Source::Noir);
+        effect_buttons(ui, &mut l.effect);
         ui.add_space(10.0);
 
         ui.horizontal(|ui| {
@@ -678,7 +670,7 @@ impl App {
             }
             let note = match (&t, busy) {
                 (_, true) => "SENDING…".to_string(),
-                (None, _) => "PREVIEW ONLY: THE KEYBOARD SAVES EVERY FRAME TO FLASH, SO PC EFFECTS ARE NOT STREAMED".into(),
+                (None, _) => "CANNOT BUILD THE APPLY FOR THESE SETTINGS".into(),
                 (Some(_), _) => {
                     let mut s = l.status.lock().map(|s| s.clone()).unwrap_or_default();
                     if let Some(m) = &l.music {
@@ -696,12 +688,12 @@ impl App {
         });
         label(
             ui,
-            "SENDS THE SAME APPLY AS THE VENDOR APP (CONFIRMED BY CAPTURE), LIGHT BAR INCLUDED. DIRECTION IS PREVIEW ONLY.",
+            "SENDS THE SAME APPLY AS THE VENDOR APP (CONFIRMED BY CAPTURE), LIGHT BAR INCLUDED.",
         );
         ui.add_space(16.0);
     }
 
-    /// The vendor-style apply for the current settings; `None` for Noir effects (not streamable yet).
+    /// The vendor-style apply for the current settings; `None` if a key id does not parse.
     fn transaction(&self) -> Option<noir_protocol::Transaction> {
         let l = &self.light;
         let table = noir_protocol::template_table();
@@ -721,8 +713,9 @@ impl App {
                 .contains(&bar_mode)
                 .then(|| rec(&l.bar_params, noir_protocol::bar_record(&table, bar_mode))),
         };
-        match l.effect.source() {
-            Source::Vendor { index } if index == noir_protocol::MODE_CUSTOM => {
+        let index = l.effect.index();
+        match index {
+            noir_protocol::MODE_CUSTOM => {
                 // Board order differs from the vendor's k1..k98 order: map by key id.
                 let mut rgb = [[0u8; 3]; noir_protocol::KEYS];
                 for (k, c) in self.board.keys.iter().zip(&l.custom) {
@@ -737,13 +730,12 @@ impl App {
                     Some(bar),
                 ))
             }
-            Source::Vendor { index } => {
+            _ => {
                 let record = (1..=16)
                     .contains(&index)
                     .then(|| rec(&l.params, noir_protocol::record(&table, index)));
                 Some(noir_protocol::lighting(index, record, None, Some(bar)))
             }
-            Source::Noir => None,
         }
     }
 }
@@ -792,9 +784,9 @@ fn heading(ui: &mut egui::Ui, s: &str) {
     ui.add_space(2.0);
 }
 
-fn effect_buttons(ui: &mut egui::Ui, current: &mut Effect, keep: impl Fn(Effect) -> bool) {
+fn effect_buttons(ui: &mut egui::Ui, current: &mut Effect) {
     ui.horizontal_wrapped(|ui| {
-        for e in Effect::ALL.into_iter().filter(|e| keep(*e)) {
+        for e in Effect::ALL {
             if ui
                 .selectable_label(*current == e, mono_text(&e.name().to_uppercase()))
                 .clicked()
@@ -805,7 +797,7 @@ fn effect_buttons(ui: &mut egui::Ui, current: &mut Effect, keep: impl Fn(Effect)
     });
 }
 
-/// Brightness, speed and direction, with the vendor ranges.
+/// Brightness and speed, with the vendor ranges.
 fn params_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
     ui.push_id(id, |ui| {
         label(ui, "BRIGHTNESS");
@@ -816,16 +808,6 @@ fn params_row(ui: &mut egui::Ui, p: &mut Params, id: &str) {
         ui.add_space(12.0);
         label(ui, "SPEED");
         ui.add(egui::Slider::new(&mut p.speed, 0..=noir_effects::MAX_SPEED));
-        ui.add_space(12.0);
-        label(ui, "DIRECTION");
-        // The light bar is vertical, so its direction reads top/bottom.
-        let (fwd, back) = if id == "bar" {
-            ("TOP → BOTTOM", "BOTTOM → TOP")
-        } else {
-            ("L → R", "R → L")
-        };
-        ui.selectable_value(&mut p.reverse, false, mono_text(fwd));
-        ui.selectable_value(&mut p.reverse, true, mono_text(back));
     });
 }
 

@@ -1,8 +1,7 @@
 //! Effect engine: `render(effect, params, t, leds) -> colour per key`. Pure, no I/O.
 //!
-//! Vendor effects run in the keyboard firmware; their `render` here is an approximate preview
-//! (how the firmware draws them is not captured yet). Noir effects have no firmware mode: the app
-//! will stream them as per-key frames once that packet is CONFIRMED (docs/prd.md, P5).
+//! Every effect runs in the keyboard firmware; `render` here is an approximate preview. PC-side
+//! effects were dropped: the keyboard stores every frame in flash (docs/findings-log.md).
 
 use std::f32::consts::TAU;
 
@@ -13,15 +12,6 @@ pub type Rgb = [u8; 3];
 pub struct Led {
     pub x: f32,
     pub y: f32,
-}
-
-/// Where an effect runs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Source {
-    /// Built into the firmware; `index` is the vendor `effect` value (`Profiles/light.json`).
-    Vendor { index: u8 },
-    /// Computed on the PC and streamed as per-key frames.
-    Noir,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -44,18 +34,12 @@ pub enum Effect {
     Spring,
     Musical,
     Custom,
-    Aurora,
-    Plasma,
-    Fire,
-    Rain,
-    Ocean,
-    Heartbeat,
-    Comet,
 }
 
 impl Effect {
-    /// Vendor order (`lang/Lang_en.ini` `IDS_Light_word14..31`), then Noir effects.
-    pub const ALL: [Effect; 25] = [
+    /// Vendor order (`lang/Lang_en.ini` `IDS_Light_word14..31`); the position is the vendor
+    /// `effect` value (`Profiles/light.json`): Off = 0 … Musical = 16, Custom = 17 (0x11).
+    pub const ALL: [Effect; 18] = [
         Self::Off,
         Self::Static,
         Self::Breathe,
@@ -74,13 +58,6 @@ impl Effect {
         Self::Spring,
         Self::Musical,
         Self::Custom,
-        Self::Aurora,
-        Self::Plasma,
-        Self::Fire,
-        Self::Rain,
-        Self::Ocean,
-        Self::Heartbeat,
-        Self::Comet,
     ];
 
     pub fn name(self) -> &'static str {
@@ -103,29 +80,16 @@ impl Effect {
             Self::Spring => "Spring",
             Self::Musical => "Musical",
             Self::Custom => "Custom",
-            Self::Aurora => "Aurora",
-            Self::Plasma => "Plasma",
-            Self::Fire => "Fire",
-            Self::Rain => "Matrix rain",
-            Self::Ocean => "Ocean",
-            Self::Heartbeat => "Heartbeat",
-            Self::Comet => "Comet",
         }
     }
 
-    pub fn source(self) -> Source {
-        match Self::ALL.iter().position(|e| *e == self) {
-            Some(i) if i < 18 => Source::Vendor { index: i as u8 }, // Off = 0 … Musical = 16, Custom = 17 (0x11)
-            _ => Source::Noir,
-        }
+    pub fn index(self) -> u8 {
+        Self::ALL.iter().position(|e| *e == self).unwrap_or(0) as u8
     }
 
     /// False for effects whose look does not depend on the chosen colour.
     pub fn uses_color(self) -> bool {
-        !matches!(
-            self,
-            Self::Off | Self::Custom | Self::Aurora | Self::Plasma | Self::Fire | Self::Ocean
-        )
+        !matches!(self, Self::Off | Self::Custom)
     }
 }
 
@@ -183,8 +147,6 @@ pub const MAX_SPEED: u8 = 5;
 pub struct Params {
     pub brightness: u8,
     pub speed: u8,
-    /// Vendor "Direction": false = left to right, true = right to left.
-    pub reverse: bool,
     /// `None` = rainbow (vendor "Chromatogram").
     pub color: Option<Rgb>,
     /// Live meter level 0..1 for the Musical preview; `None` draws a fake one.
@@ -196,7 +158,6 @@ impl Default for Params {
         Self {
             brightness: MAX_BRIGHTNESS,
             speed: 2,
-            reverse: false,
             color: None,
             audio: None,
         }
@@ -211,8 +172,7 @@ pub fn render(effect: Effect, p: &Params, t: f32, leds: &[Led], custom: &[Rgb]) 
     leds.iter()
         .enumerate()
         .map(|(i, l)| {
-            let x = if p.reverse { 1.0 - l.x } else { l.x };
-            let c = pixel(effect, p, tt, i, x, l.y, custom.get(i).copied());
+            let c = pixel(effect, p, tt, i, l.x, l.y, custom.get(i).copied());
             scale(c, gain)
         })
         .collect()
@@ -314,80 +274,6 @@ fn pixel(e: Effect, p: &Params, t: f32, i: usize, x: f32, y: f32, custom: Option
             mul(base(hash(i, slot)), (row < level * 6.0) as u8 as f32)
         }
         Effect::Custom => custom.map_or([0.0; 3], rgbf),
-        Effect::Aurora => {
-            let a = (x * 3.0 + t * 0.7).sin()
-                + (y * 4.0 - t * 0.5).sin()
-                + (x * 5.0 - y * 2.0 + t).sin();
-            let hue = 0.33 + 0.15 * (a / 3.0); // green to violet
-            hsv(
-                hue + 0.25 * (y - 0.5),
-                0.85,
-                0.35 + 0.65 * (0.5 + 0.5 * (a * 1.3).sin()),
-            )
-        }
-        Effect::Plasma => {
-            let v = (x * 10.0 + t).sin()
-                + (y * 8.0 - t * 1.3).sin()
-                + ((x * 7.0 + y * 6.0) + t * 0.8).sin()
-                + (dist(x, y, 0.5 + 0.4 * t.sin(), 0.5) * 12.0).sin();
-            hsv(v / 8.0 + t * 0.05, 1.0, 1.0)
-        }
-        Effect::Fire => {
-            let flick = 0.6 + 0.4 * ((t * 7.0 + hash(i, 5) * TAU).sin() * 0.5 + 0.5);
-            let heat = (y * 1.25 - 0.15 + 0.15 * (x * 9.0 + t * 3.0).sin()).clamp(0.0, 1.0) * flick;
-            [
-                1.0f32.min(heat * 1.6),
-                (heat * heat * 1.1).min(1.0),
-                (heat.powi(4) * 0.6).min(1.0),
-            ]
-        }
-        Effect::Rain => {
-            let col = (x * 22.0).floor() as usize;
-            let speed = 0.6 + hash(col, 21) * 0.8;
-            let head = (t * speed * 0.6 + hash(col, 22)).fract() * 1.4 - 0.2;
-            let d = head - y;
-            let v = if (0.0..0.45).contains(&d) {
-                1.0 - d / 0.45
-            } else {
-                0.0
-            };
-            let c = p.color.map_or([0.1, 1.0, 0.3], rgbf); // classic green
-            if (0.0..0.06).contains(&d) {
-                [0.85, 1.0, 0.9]
-            } else {
-                mul(c, v)
-            }
-        }
-        Effect::Ocean => {
-            let w = 0.5 + 0.5 * (x * 7.0 - t * 1.4 + (y * 3.0).sin()).sin();
-            let foam = ((x * 13.0 + y * 5.0 - t * 2.2).sin() > 0.93) as u8 as f32;
-            let deep = hsv(0.58 - 0.06 * w, 0.95, 0.35 + 0.6 * w);
-            [
-                deep[0] + foam * 0.6,
-                deep[1] + foam * 0.6,
-                deep[2] + foam * 0.4,
-            ]
-        }
-        Effect::Heartbeat => {
-            let ph = (t * 0.55).fract();
-            let beat =
-                (-((ph - 0.1) * 30.0).powi(2)).exp() + 0.7 * (-((ph - 0.28) * 30.0).powi(2)).exp();
-            let d = dist(x, y, 0.5, 0.55);
-            let c = p.color.map_or([1.0, 0.05, 0.12], rgbf);
-            mul(c, (beat * (1.3 - d * 1.6)).clamp(0.04, 1.0))
-        }
-        Effect::Comet => {
-            let head = (t * 0.45).fract() * 1.3 - 0.15;
-            let cy = 0.5 + 0.35 * (t * 0.9).sin();
-            let along = head - x;
-            let v = if along >= 0.0 {
-                (1.0 - along * 3.0).max(0.0)
-            } else {
-                0.0
-            };
-            let v = v * (1.0 - (y - cy).abs() * 3.0).max(0.0);
-            mul(base(t * 0.1 + along), v)
-        }
     }
     .map(|c| c.clamp(0.0, 1.0))
 }
@@ -451,10 +337,9 @@ mod tests {
 
     #[test]
     fn vendor_indices_match_light_json() {
-        assert_eq!(Effect::Off.source(), Source::Vendor { index: 0 });
-        assert_eq!(Effect::Musical.source(), Source::Vendor { index: 16 });
-        assert_eq!(Effect::Custom.source(), Source::Vendor { index: 0x11 });
-        assert_eq!(Effect::Aurora.source(), Source::Noir);
+        assert_eq!(Effect::Off.index(), 0);
+        assert_eq!(Effect::Musical.index(), 16);
+        assert_eq!(Effect::Custom.index(), 0x11);
     }
 
     #[test]
@@ -482,7 +367,7 @@ mod tests {
         );
         p.brightness = 0;
         assert!(
-            render(Effect::Plasma, &p, 1.0, &leds, &[])
+            render(Effect::Neon, &p, 1.0, &leds, &[])
                 .iter()
                 .all(|c| *c == [0, 0, 0])
         );

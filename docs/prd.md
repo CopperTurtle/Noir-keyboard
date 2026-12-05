@@ -62,7 +62,7 @@ Each phase has an exit criterion. A phase is done only when its exit criterion i
 | **P2 Safety tooling** | One gated write path (R2): allowlist in `noir-protocol`, `send` in `noir-device`, dry run / `--apply` / typed confirm in `noir-cli`, hex log | no | Unit tests prove non-allowlisted packets cannot be sent; dry run prints exact bytes | **done** 2026-12-04 |
 | **P3 First confirmed write** | One user-approved test: all keys one colour via the per-key frame. Then static colour, brightness, effect select | **yes** | At least one lighting packet CONFIRMED in `protocol.md`; recovery noted (Fn combo or vendor reset) | **done** 2026-12-04 (tests 2 and 3) |
 | **P4 Lighting in the app** | Lighting screen sends colour / effect / per-key edits through the P2 path; device thread; reconnect (R1, R3-R5) | yes for test | Change colour from the GUI; unplug and replug without crash | **Apply done** 2026-12-04 (effects, rainbow/single, Custom, light bar, connection status; device thread for apply). Before: Lighting screen has all vendor controls (18 effects, brightness 0-6, speed 0-5, direction, rainbow / single colour, per-key paint, light bar 6 modes), animated preview; Apply locked until P3 |
-| **P5 Custom effects** | `noir-effects`: `frame(t) -> [Rgb; 98]`, streaming with throttle (R6) | yes for test | 3 new effects run 30 min without a stall | **engine done** 2026-12-04 (`noir-effects`: Aurora, Plasma, Fire, Matrix rain, Ocean, Heartbeat, Comet, preview only); streaming waits for P3 |
+| **P5 Custom effects** | `noir-effects`: `frame(t) -> [Rgb; 98]`, streaming with throttle (R6) | yes for test | 3 new effects run 30 min without a stall | **engine done** 2026-12-04 (`noir-effects`); PC-only effects removed 2026-12-05: per-frame streaming rejected (flash wear) |
 | **P6 Keymap, safe side** | Host-side remap (R7). Static analysis of keymap read; read-only dump + backup (R8) | partly | Host remap works and turns off on exit; full keymap backup file exists | not started |
 | **P7 Onboard keymap write** | One harmless key, Key Mapping Safety Protocol in full (R9) | yes | Write, read-back and restore verified 3 times | not started |
 | **P8 Extras** | Other lights (R10), tray / autostart (R11) | yes | per feature | not started |
@@ -73,10 +73,11 @@ Phases that need the device can be prepared offline: write the code, keep it dry
 
 ## 6. Current position
 
-Updated: 2026-12-04.
+Updated: 2026-12-05.
 
 - **Phase:** P4 nearly done (Apply sends keyboard effect + light bar; connection status). P5 streaming next.
-- **Last done (2026-12-04, evening):**
+- **Last done (2026-12-05):** removed the Noir PC-only effects and the DIRECTION control from the app (neither can run on the keyboard: no streaming, no known direction encoding). Effect list = the 18 firmware effects.
+- **Earlier (2026-12-04, evening):**
   - Vendor app now runs without admin (`RunAsInvoker`, HKCU) and the user may write `Profiles`; the agent drives it with computer use.
   - Capture `captures/20261204-lighting-bar.txt` (5 applies). CONFIRMED: flag 7 = Chromatogram/rainbow, flag 8 = one colour; light bar mode at table byte 11, records at 240 + (mode-1)*8. Builder reproduces all 5 (test).
   - App: COLOUR is RAINBOW / SINGLE for keys and bar; Apply sends the light bar too; title shows connected / not connected (polls every 2 s); Apply is off while unplugged.

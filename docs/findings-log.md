@@ -296,3 +296,10 @@ How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
 - Re-applied speed 2 (table byte-identical to the working applies, writes.log): still dark while the app showed live audio and sent packets without error.
 - `noir static 255 0 0` lit the board red (device fine). Then `noir effect 16` + `noir music-probe` at 23:39:39-23:40:36: result not reported yet.
 - Suspects: firmware state after speed 0; or the vendor app (if it was alive) had been sending its own Musical packets.
+
+## 2026-12-05 19:13: Musical probe repeated, still dark (OPEN)
+
+- No vendor app or Noir app running. `noir effect 16 --apply` at 19:13:04 (sent), then `noir music-probe --apply` 19:13:04-19:14:01, all 7 patterns sent without error.
+- User: keyboard silent/dark for the whole probe (on 2026-12-04 23:28 the same probe lit rows). Fixed packets do not use PC audio, so audio routing (SteelSeries Sonar) is not the cause here.
+- Next: power-cycle (USB out, keyboard off 10 s), then probe again. If still dark: compare the Musical record bytes with the 23:28 working apply in writes.log.
+- Side note (HYPOTHESIS): with SteelSeries Sonar the Windows default output is a Sonar virtual device, so loopback of the default output may miss audio routed to other Sonar channels. Possible fix: AUDIO SOURCE picker listing all output devices.

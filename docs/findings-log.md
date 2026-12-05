@@ -289,3 +289,10 @@ How the vendor encodes rainbow ("Chromatogram") is still unknown: capture it.
 - Keyboard in Musical mode, fixed audio packets 8 s each: silence = all off; all frames 1.0 = all on and strobing; all 0.5 = every row but the F row on; first 4 frames full / last 4 full / ramp = all on.
 - So the firmware draws a VU meter: whole rows from the bottom by the peak of the 16 frames, about 6 dB per row (0.5 = -6 dB = one row down). Full scale strobes. The frame index does not pick a column.
 - App: SMOOTH sends one auto-gained, smoothed level as amplitude 0.9 * 0.5^(6 * (1 - level)); the preview draws the same rows.
+
+## 2026-12-04 23:35: Musical went dark (OPEN)
+
+- Musical worked from the app (rows + random colours) until 23:37. Then: the hung vendor app was killed (it covered the app window), Musical applied with speed 0 (record `07 06 00 FF 00 00`): keyboard dark.
+- Re-applied speed 2 (table byte-identical to the working applies, writes.log): still dark while the app showed live audio and sent packets without error.
+- `noir static 255 0 0` lit the board red (device fine). Then `noir effect 16` + `noir music-probe` at 23:39:39-23:40:36: result not reported yet.
+- Suspects: firmware state after speed 0; or the vendor app (if it was alive) had been sending its own Musical packets.

@@ -6,6 +6,7 @@
 //!   (checks that every key sits at its real row/column).
 //! - `noir stream-test [--apply]`: gradient apply (Custom mode), then green and blue frame + commit,
 //!   3 s apart (does a bare frame update the LEDs? docs/prd.md P5).
+//! - `noir effect <0-16> [--apply]`: a built-in effect with the vendor's own settings.
 //! - `noir music-probe [--apply]`: with the keyboard already in Musical mode, sends fixed band
 //!   patterns for 8 s each (to learn how the firmware draws them). Only the Musical audio packet.
 //! - `noir profile <lightCus.json> [--apply]`: Custom mode from a vendor per-key profile.
@@ -41,6 +42,10 @@ fn main() -> ExitCode {
         }
         ["stream-test"] => return stream_test(apply),
         ["music-probe"] => return music_probe(apply),
+        ["effect", m] => match m.parse::<u8>() {
+            Ok(m) if m <= 16 => Ok(noir_protocol::vendor_effect(m, None)),
+            _ => Err("effect must be 0..=16".into()),
+        },
         ["gradient"] => Ok(noir_protocol::custom_colors(&gradient())),
         ["profile", path] => read(path)
             .and_then(|t| noir_protocol::lightcus_from_json(&t))
@@ -53,6 +58,7 @@ fn main() -> ExitCode {
        noir gradient [--apply]
        noir stream-test [--apply]
        noir music-probe [--apply]
+       noir effect <0-16> [--apply]
        noir profile <lightCus.json> [--apply]
        noir replay <capture.txt> [--apply]"
             );

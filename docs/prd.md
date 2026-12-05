@@ -84,7 +84,7 @@ Updated: 2026-12-04.
   - The vendor app has no direction control for Rotate or the light bar, so `location` is still unknown.
 - **Next task:**
   1. User check: gradient result (photo), then the app's Apply with a light bar mode.
-  2. P5: a bare frame is ignored; frame + commit works but commit is stored (survives power off), so no per-frame streaming. Capture vendor Musical mode (16) with audio playing to find a real-time packet that does not save.
+  2. P5: per-frame streaming rejected (commit is stored). Musical done in the app: PC audio loopback -> feature `06 00 00 00 40 00 40 00` + 64 bytes every 64 ms; firmware draws a VU meter (rows by peak level). Open: Musical went dark at 23:37 (findings-log), find why.
 - **Open questions:** direction (`location`) encoding; light bar rainbow (Marquee sent flag 8 + FF00FF from the vendor UI).
 
 ## 7. Risks

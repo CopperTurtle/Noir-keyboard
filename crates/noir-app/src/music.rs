@@ -44,8 +44,40 @@ impl Drop for Music {
     }
 }
 
-/// Starts listening. `usb` serialises device writes with lighting applies.
-pub fn start(usb: Arc<Mutex<()>>) -> Music {
+/// Names of the PC's audio outputs, for the AUDIO SOURCE picker.
+pub fn outputs() -> Vec<String> {
+    cpal::default_host()
+        .output_devices()
+        .map(|d| d.map(|d| d.to_string()).collect())
+        .unwrap_or_default()
+}
+
+fn source_file() -> Option<std::path::PathBuf> {
+    std::env::var_os("LOCALAPPDATA").map(|d| {
+        std::path::PathBuf::from(d)
+            .join("noir")
+            .join("audio-source.txt")
+    })
+}
+
+/// The output picked last time; `None` = the Windows default output.
+pub fn saved_source() -> Option<String> {
+    let s = std::fs::read_to_string(source_file()?).ok()?;
+    Some(s.trim().to_owned()).filter(|s| !s.is_empty())
+}
+
+pub fn save_source(name: Option<&str>) {
+    if let Some(f) = source_file() {
+        let _ = f.parent().map(std::fs::create_dir_all);
+        let _ = std::fs::write(f, name.unwrap_or(""));
+    }
+}
+
+/// Starts listening. `usb` serialises device writes with lighting applies. `source` names the
+/// output to capture; `None` (or a name no longer present) = the Windows default output.
+/// Mixers like SteelSeries Sonar or Voicemeeter make the default a virtual channel that misses
+/// other channels; their physical output carries the full mix.
+pub fn start(usb: Arc<Mutex<()>>, source: Option<String>) -> Music {
     let m = Music {
         stop: Arc::default(),
         streaming: Arc::default(),
@@ -74,8 +106,10 @@ pub fn start(usb: Arc<Mutex<()>>) -> Music {
         // Recent mono samples for the level.
         let ring: Arc<Mutex<VecDeque<f32>>> = Arc::default();
         let stream = (|| -> Result<cpal::Stream, String> {
-            let dev = cpal::default_host()
-                .default_output_device()
+            let host = cpal::default_host();
+            let dev = source
+                .and_then(|n| host.output_devices().ok()?.find(|d| d.to_string() == n))
+                .or_else(|| host.default_output_device())
                 .ok_or("no audio output device")?;
             let cfg = dev.default_output_config().map_err(|e| e.to_string())?;
             let ch = cfg.channels() as usize;

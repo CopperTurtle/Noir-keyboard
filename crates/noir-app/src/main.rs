@@ -91,6 +91,9 @@ struct Lighting {
     usb: std::sync::Arc<std::sync::Mutex<()>>,
     /// Audio listener while Musical is selected.
     music: Option<music::Music>,
+    /// Output captured for Musical; `None` = Windows default.
+    source: Option<String>,
+    outputs: Vec<String>,
 }
 
 /// Colour swatches offered next to the picker.
@@ -161,6 +164,8 @@ impl App {
                 status: Default::default(),
                 usb: Default::default(),
                 music: None,
+                source: music::saved_source(),
+                outputs: Vec::new(),
             },
             connected: watch_device(cc.egui_ctx.clone()),
             board,
@@ -595,6 +600,30 @@ impl App {
                 label(ui, "CLICK OR DRAG ON KEYS TO PAINT");
             });
         } else if let (Effect::Musical, Some(m)) = (l.effect, &l.music) {
+            let before = l.source.clone();
+            ui.horizontal(|ui| {
+                label(ui, "AUDIO SOURCE");
+                egui::ComboBox::from_id_salt("audio-source")
+                    .width(320.0)
+                    .selected_text(mono_text(l.source.as_deref().unwrap_or("WINDOWS DEFAULT")))
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut l.source, None, mono_text("WINDOWS DEFAULT"));
+                        for o in &l.outputs {
+                            ui.selectable_value(&mut l.source, Some(o.clone()), mono_text(o));
+                        }
+                    });
+                label(ui, "SONAR / VOICEMEETER: PICK YOUR HEADSET OR SPEAKERS");
+            });
+            if l.source != before {
+                music::save_source(l.source.as_deref());
+                // Restart the listener on the new output, keeping its send state.
+                let n = music::start(l.usb.clone(), l.source.clone());
+                for (a, b) in [(&m.streaming, &n.streaming), (&m.smooth, &n.smooth)] {
+                    b.store(a.load(Ordering::Relaxed), Ordering::Relaxed);
+                }
+                l.music = Some(n);
+                return;
+            }
             ui.horizontal(|ui| {
                 label(ui, "SEND");
                 let mut sp = m.smooth.load(Ordering::Relaxed);
@@ -651,7 +680,11 @@ impl App {
         // Listen to the PC's audio only while Musical is selected; dropping stops the thread.
         let musical = self.light.effect == Effect::Musical;
         if musical != self.light.music.is_some() {
-            self.light.music = musical.then(|| music::start(self.light.usb.clone()));
+            let l = &mut self.light;
+            if musical {
+                l.outputs = music::outputs();
+            }
+            l.music = musical.then(|| music::start(l.usb.clone(), l.source.clone()));
         }
         let t = self.transaction();
         let l = &self.light;
